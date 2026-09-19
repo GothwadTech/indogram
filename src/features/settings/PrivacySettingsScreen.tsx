@@ -134,7 +134,7 @@ export default function PrivacySettingsScreen() {
                 Active Verification Integrity
               </span>
               <p className="text-[12px] text-emerald-600 dark:text-emerald-400 font-medium leading-relaxed opacity-90">
-                IndoGram operates using full zero-knowledge local verification indices. None of your local lock passcodes or security encryption credentials leave your localized client storage container.
+                IndiGram operates using full zero-knowledge local verification indices. None of your local lock passcodes or security encryption credentials leave your localized client storage container.
               </p>
             </div>
           </div>

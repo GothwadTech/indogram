@@ -735,7 +735,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const { data } = await supabase.from('users').select('*').eq('id', otherUserId).single();
         receiverProfile = data;
       } catch (e) {
-        console.warn("Indogram user profile retrieval failure:", e);
+        console.warn("Indigram user profile retrieval failure:", e);
       }
 
       const placeholderId = `temp-${Date.now()}`;
@@ -972,7 +972,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     </span>
                   </div>
                   <h4 className="text-sm font-black text-white truncate mt-0.5">
-                    {caller.fullName || 'IndoGram User'}
+                    {caller.fullName || 'IndiGram User'}
                   </h4>
                   <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
                     @{caller.userName || 'username'}

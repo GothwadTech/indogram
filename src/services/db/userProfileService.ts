@@ -79,7 +79,7 @@ export const userProfileService = {
       fullName: loadedProfile.full_name || loadedProfile.fullName || 'Indi User',
       username: loadedProfile.username,
       photoURL: loadedProfile.photo_url || loadedProfile.photoURL,
-      bio: loadedProfile.bio || 'Secured on the MTProto IndoGram Network.',
+      bio: loadedProfile.bio || 'Secured on the MTProto IndiGram Network.',
       isVerified: loadedProfile.is_verified ?? true,
       profileType: loadedProfile.profile_type || 'personal',
       lastSeen: loadedProfile.last_seen || new Date().toISOString(),

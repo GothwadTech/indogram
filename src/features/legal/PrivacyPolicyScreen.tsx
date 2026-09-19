@@ -5,7 +5,7 @@ import SettingHeader from '../../components/layout/SettingHeader.tsx';
 export default function PrivacyPolicyScreen() {
   const officialContacts = [
     { label: 'Primary Support', email: 'support@gothwadtechnologies.com' },
-    { label: 'IndoGram Team', email: 'support@gothwadtechnologies.com' },
+    { label: 'IndiGram Team', email: 'support@gothwadtechnologies.com' },
     { label: 'Technical Administrator', email: 'pawangothwad@gmail.com' }
   ];
 
@@ -19,7 +19,7 @@ export default function PrivacyPolicyScreen() {
           <div className="w-12 h-14 bg-emerald-500/10 text-emerald-500 flex items-center justify-center rounded-2xl mx-auto mb-3">
             <Shield size={26} />
           </div>
-          <h2 className="text-base font-extrabold text-[var(--text-primary)]">IndoGram Privacy Guidelines</h2>
+          <h2 className="text-base font-extrabold text-[var(--text-primary)]">IndiGram Privacy Guidelines</h2>
           <p className="text-zinc-400 text-[10px] font-semibold uppercase tracking-wider mt-1.5 font-mono">
             Last Updated: May 2026
           </p>
@@ -33,10 +33,10 @@ export default function PrivacyPolicyScreen() {
           <section className="bg-[var(--bg-card)] border border-[var(--border-color)]/30 rounded-2xl p-5 space-y-2.5">
             <h3 className="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider font-mono flex items-center gap-1.5">
               <Lock size={13} className="text-emerald-500" />
-              <span>1. Overview of IndoGram Safety</span>
+              <span>1. Overview of IndiGram Safety</span>
             </h3>
             <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-              At IndoGram, user security is paramount. Since our application operates with secure client-side cryptographic and MTProto structures, your messages and shared horizontal stories are locked safely to secure user data from third-party interception.
+              At IndiGram, user security is paramount. Since our application operates with secure client-side cryptographic and MTProto structures, your messages and shared horizontal stories are locked safely to secure user data from third-party interception.
             </p>
           </section>
 
@@ -62,7 +62,7 @@ export default function PrivacyPolicyScreen() {
               <span>3. Encryption Policies</span>
             </h3>
             <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-              All messaging pipelines, metadata parameters, voice call channels, and custom settings layouts are synchronized through SSL connections. Media assets uploaded by users to IndoGram are fully processed with end-to-end parameters to guarantee confidentiality.
+              All messaging pipelines, metadata parameters, voice call channels, and custom settings layouts are synchronized through SSL connections. Media assets uploaded by users to IndiGram are fully processed with end-to-end parameters to guarantee confidentiality.
             </p>
           </section>
 
@@ -98,7 +98,7 @@ export default function PrivacyPolicyScreen() {
 
         {/* Closing copyright block */}
         <div className="mt-8 text-center opacity-30 select-none pb-6">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-primary)]">IndoGram Trust & Privacy Group</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-primary)]">IndiGram Trust & Privacy Group</span>
         </div>
       </div>
     </div>

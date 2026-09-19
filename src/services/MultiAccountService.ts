@@ -74,7 +74,7 @@ class MultiAccountServiceImpl {
         userId,
         email,
         username: username || email.split('@')[0],
-        fullName: fullName || 'IndoGram User',
+        fullName: fullName || 'IndiGram User',
         photoURL: photoURL || 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
         session: freshSession,
       };

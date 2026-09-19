@@ -289,12 +289,12 @@ export default function LoginScreen() {
           <div className="w-16 h-16 bg-[var(--bg-main)] rounded-2xl shadow-inner flex items-center justify-center border border-[var(--border-color)] p-0 overflow-hidden mb-3">
             <img 
               src="/assets/icon-512-maskable.png" 
-              alt="IndoGram" 
+              alt="IndiGram" 
               className="w-full h-full object-cover scale-110"
               referrerPolicy="no-referrer"
             />
           </div>
-          <h2 className="text-[26px] font-black text-[var(--text-primary)] tracking-tight mb-0.5">IndoGram</h2>
+          <h2 className="text-[26px] font-black text-[var(--text-primary)] tracking-tight mb-0.5">IndiGram</h2>
           <span className="text-[10px] font-semibold text-amber-500/80 bg-amber-500/5 px-2.5 py-0.5 rounded-full border border-amber-500/10 mb-3 select-none">
             Unofficial Client
           </span>
@@ -518,7 +518,7 @@ export default function LoginScreen() {
                       <div className="absolute inset-0 m-auto w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow-md overflow-hidden p-0.5 z-10 select-none">
                         <img 
                           src="/assets/icon-512-maskable.png" 
-                          alt="IndoGram" 
+                          alt="IndiGram" 
                           className="w-full h-full object-cover rounded-lg scale-110"
                           referrerPolicy="no-referrer"
                         />
@@ -592,15 +592,15 @@ export default function LoginScreen() {
           </motion.p>
         )}
 
-        {/* Dynamic Legal, Disclaimer and Indian Atmanirbhar Info with IndoGram branding */}
+        {/* Dynamic Legal, Disclaimer and Indian Atmanirbhar Info with IndiGram branding */}
         <div className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 text-center flex flex-col items-center justify-center mt-6 shadow-sm select-none gap-3.5">
           <p className="text-[var(--text-secondary)] text-xs leading-relaxed max-w-[340px] mx-auto opacity-80 font-medium font-sans">
-            By using <span onClick={() => navigate('/terms')} className="font-bold text-[#0494f4] hover:underline cursor-pointer whitespace-nowrap">IndoGram</span>, you agree to secure your communication assets and accept our <span onClick={() => navigate('/terms')} className="font-bold text-[#0494f4] hover:underline cursor-pointer whitespace-nowrap">Terms of Service</span> & <span onClick={() => navigate('/terms')} className="font-bold text-[#0494f4] hover:underline cursor-pointer whitespace-nowrap">Privacy Policy</span> standards.
+            By using <span onClick={() => navigate('/terms')} className="font-bold text-[#0494f4] hover:underline cursor-pointer whitespace-nowrap">IndiGram</span>, you agree to secure your communication assets and accept our <span onClick={() => navigate('/terms')} className="font-bold text-[#0494f4] hover:underline cursor-pointer whitespace-nowrap">Terms of Service</span> & <span onClick={() => navigate('/terms')} className="font-bold text-[#0494f4] hover:underline cursor-pointer whitespace-nowrap">Privacy Policy</span> standards.
           </p>
           <div className="w-full h-[1px] bg-[var(--border-color)]/50"></div>
           <div className="text-center max-w-[340px] mx-auto">
             <span className="text-[var(--text-secondary)] text-xs leading-relaxed max-w-[340px] mx-auto opacity-80 font-medium font-sans block">
-              IndoGram is proudly developed and managed by <a href="https://gothwadtechnologies.com" target="_blank" rel="noopener noreferrer" className="font-bold text-[#0494f4] hover:underline cursor-pointer decoration-[#0494f4] decoration-2">Gothwad</a>. For any support inquiries, concerns, or feedback, please feel free to <a href="mailto:support@gothwadtechnologies.com" className="font-bold text-[#0494f4] hover:underline cursor-pointer decoration-[#0494f4] decoration-2">contact us</a>.
+              IndiGram is proudly developed and managed by <a href="https://gothwadtechnologies.com" target="_blank" rel="noopener noreferrer" className="font-bold text-[#0494f4] hover:underline cursor-pointer decoration-[#0494f4] decoration-2">Gothwad</a>. For any support inquiries, concerns, or feedback, please feel free to <a href="mailto:support@gothwadtechnologies.com" className="font-bold text-[#0494f4] hover:underline cursor-pointer decoration-[#0494f4] decoration-2">contact us</a>.
             </span>
           </div>
         </div>

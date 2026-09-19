@@ -182,7 +182,7 @@ export default function App() {
       '/privacy-policy': 'Privacy Policy',
       '/terms': 'Terms & Conditions',
       '/app-preferences': 'Preferences',
-      '/app-info': 'About IndoGram',
+      '/app-info': 'About IndiGram',
       '/help': 'Help Center'
     };
     
@@ -196,7 +196,7 @@ export default function App() {
       else if (path.startsWith('/stories/view/')) pageTitle = 'Story';
     }
     
-    const suffix = 'IndoGram';
+    const suffix = 'IndiGram';
     if (pageTitle && path !== '/') {
       document.title = `${pageTitle} • ${suffix}`;
     } else {

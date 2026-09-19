@@ -178,7 +178,7 @@ export default function ChatsTab() {
                     Connect your Telegram account
                   </h3>
                   <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed mb-4 max-w-[280px]">
-                    IndoGram connects securely and directly to Telegram using standard encryption. Authenticate with your phone number to fetch all active chats, groups, and channels instantly.
+                    IndiGram connects securely and directly to Telegram using standard encryption. Authenticate with your phone number to fetch all active chats, groups, and channels instantly.
                   </p>
                   <button 
                     onClick={() => navigate('/login')}
@@ -191,7 +191,7 @@ export default function ChatsTab() {
 
                 {/* Simulated/Preview Welcome Chats to explore */}
                 <div className="px-4 pt-4 pb-2 border-t border-[var(--border-color)]/5 select-none">
-                  <span className="text-[10px] font-black text-[#0494f4] uppercase tracking-widest font-mono">Exploring IndoGram (Guest Preview)</span>
+                  <span className="text-[10px] font-black text-[#0494f4] uppercase tracking-widest font-mono">Exploring IndiGram (Guest Preview)</span>
                 </div>
 
                 <div className="flex flex-col">
@@ -209,13 +209,13 @@ export default function ChatsTab() {
                     <div className="flex-1 min-w-0 flex flex-col justify-center">
                       <div className="flex items-center justify-between">
                         <h4 className="text-[13.5px] font-bold text-[var(--text-primary)] truncate flex items-center gap-1">
-                          IndoGram Assistant
+                          IndiGram Assistant
                           <span className="text-[9px] bg-[#0494f4]/20 text-[#0494f4] px-1 rounded-sm font-black font-mono">BOT</span>
                         </h4>
                         <span className="text-[10px] text-[var(--text-secondary)] opacity-60 font-mono">12:00 PM</span>
                       </div>
                       <p className="text-[12px] text-[var(--text-secondary)] truncate font-semibold pr-4 mt-0.5">
-                        Hi! Welcome to IndoGram. Link your Telegram account in the Profile tab or above to get started...
+                        Hi! Welcome to IndiGram. Link your Telegram account in the Profile tab or above to get started...
                       </p>
                     </div>
                   </div>
@@ -233,7 +233,7 @@ export default function ChatsTab() {
                     <div className="flex-1 min-w-0 flex flex-col justify-center">
                       <div className="flex items-center justify-between">
                         <h4 className="text-[13.5px] font-bold text-[var(--text-primary)] truncate">
-                          IndoGram Support
+                          IndiGram Support
                         </h4>
                         <span className="text-[10px] text-[var(--text-secondary)] opacity-60 font-mono">Yesterday</span>
                       </div>

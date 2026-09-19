@@ -18,7 +18,7 @@ export default function HelpScreen() {
   const supportRoutes = [
     {
       icon: HelpCircle,
-      label: 'IndoGram FAQ & Guides',
+      label: 'IndiGram FAQ & Guides',
       sub: 'Search commonly asked questions',
       color: 'bg-emerald-500/10 text-emerald-500',
       path: '/help/faq'
@@ -33,7 +33,7 @@ export default function HelpScreen() {
     {
       icon: FileText,
       label: 'Terms of Use',
-      sub: 'Read IndoGram terms and service structure',
+      sub: 'Read IndiGram terms and service structure',
       color: 'bg-indigo-500/10 text-indigo-500',
       path: '/terms'
     },
@@ -48,7 +48,7 @@ export default function HelpScreen() {
 
   return (
     <div className="h-full flex flex-col bg-[var(--bg-main)] overflow-hidden">
-      <SettingHeader title="IndoGram Support Hub" />
+      <SettingHeader title="IndiGram Support Hub" />
 
       <div className="flex-1 overflow-y-auto no-scrollbar py-6">
         {/* Banner Section */}
@@ -59,7 +59,7 @@ export default function HelpScreen() {
                 <Sparkles size={10} />
                 <span>Self-Service Centre</span>
               </span>
-              <h2 className="text-base font-extrabold text-[var(--text-primary)]">IndoGram Help & Support</h2>
+              <h2 className="text-base font-extrabold text-[var(--text-primary)]">IndiGram Help & Support</h2>
               <p className="text-[10px] text-[var(--text-secondary)] leading-relaxed">
                 Need help setting up stories, hiding chats, or securing your profile account?
               </p>
@@ -98,7 +98,7 @@ export default function HelpScreen() {
           <div className="bg-[var(--bg-card)] border border-[var(--border-color)]/30 rounded-2xl p-5 text-center">
             <h4 className="text-xs font-bold text-[var(--text-primary)]">Contacting us via Email directly?</h4>
             <p className="text-[10px] text-[var(--text-secondary)] leading-relaxed mt-1.5 max-w-[280px] mx-auto">
-              Our support channels can be directly mailed via <strong className="text-[var(--text-primary)] font-bold">support@indogram.app</strong> or our fallback Gmail accounts.
+              Our support channels can be directly mailed via <strong className="text-[var(--text-primary)] font-bold">support@indigram.app</strong> or our fallback Gmail accounts.
             </p>
             <button
               onClick={() => navigate('/help/contact')}
@@ -111,7 +111,7 @@ export default function HelpScreen() {
 
         {/* Footer info banner */}
         <div className="py-12 flex flex-col items-center gap-1 opacity-30 select-none">
-          <span className="text-[var(--text-primary)] font-black tracking-[0.25em] uppercase text-[9px] font-mono">IndoGram Customer Care</span>
+          <span className="text-[var(--text-primary)] font-black tracking-[0.25em] uppercase text-[9px] font-mono">IndiGram Customer Care</span>
           <span className="text-[8px] text-[var(--text-secondary)] mt-0.5">V 1.0.0 Global Standard Build</span>
         </div>
       </div>

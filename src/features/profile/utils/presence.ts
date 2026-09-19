@@ -15,7 +15,7 @@ export function isUserOnline(isOnline: boolean | undefined | null, lastSeenStr: 
     const lastSeenDate = new Date(lastSeenStr);
     const now = new Date();
     // Allow a 2.5 minutes buffer (150 seconds / 150000 ms)
-    // because IndoGram's active client heartbeats every 60 seconds
+    // because IndiGram's active client heartbeats every 60 seconds
     const diffMs = now.getTime() - lastSeenDate.getTime();
     return diffMs < 150000;
   } catch (_) {

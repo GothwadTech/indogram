@@ -60,7 +60,7 @@ export default function AppInfoScreen() {
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-1">
-          <span className="text-[var(--text-secondary)] text-[10px] font-medium uppercase tracking-widest">© 2026 IndoGram</span>
+          <span className="text-[var(--text-secondary)] text-[10px] font-medium uppercase tracking-widest">© 2026 IndiGram</span>
           <span className="text-[var(--text-primary)] font-black tracking-[0.3em] uppercase text-[9px] mt-1">All Rights Reserved</span>
         </div>
       </div>

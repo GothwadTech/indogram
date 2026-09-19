@@ -130,7 +130,7 @@ export default function BlockedAccountsScreen() {
             </div>
             <h2 className="text-xl font-black text-[var(--text-primary)] mb-2">No blocked accounts</h2>
             <p className="text-sm text-[var(--text-secondary)] mb-8 max-w-xs">
-              When you block someone, they won't be able to find your profile, posts or story on IndoGram.
+              When you block someone, they won't be able to find your profile, posts or story on IndiGram.
             </p>
           </div>
         )}

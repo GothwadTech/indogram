@@ -370,7 +370,7 @@ export default function TabHeader() {
       <div className="flex items-center">
         <Link to="/chats" className="flex items-center gap-2">
           <h1 className="text-[22px] font-bold text-[var(--text-primary)]">
-            IndoGram
+            IndiGram
           </h1>
         </Link>
       </div>

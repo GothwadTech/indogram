@@ -1,7 +1,7 @@
 import { toDate } from '../../../utils/dateUtils';
 
 /**
- * Highly detailed and polished formatter for IndoGram's user presence.
+ * Highly detailed and polished formatter for IndiGram's user presence.
  * Converts precision database timestamps into beautiful, descriptive active status strings.
  * Supports today/yesterday thresholds and exact, minutes-level historical hour tracking.
  */

@@ -63,7 +63,7 @@ export default function PreferencesSubscreen() {
     setTimeout(() => {
       const exportObj: Record<string, any> = {
         exportedAt: new Date().toISOString(),
-        client: 'IndoGram PWA Mobile',
+        client: 'IndiGram PWA Mobile',
         preferences: {
           bubbleStyle: storage.getItem('app-chat-bubble-style') || 'whatsapp',
           fontSize: storage.getItem('app-chat-font-size') || 'medium',

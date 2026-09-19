@@ -105,7 +105,7 @@ export default function NotificationsSettingsScreen() {
         body: JSON.stringify({
           tokens: userData.fcmTokens,
           title: "Test Notification",
-          body: "Hello! This is a test notification from IndoGram 🚀",
+          body: "Hello! This is a test notification from IndiGram 🚀",
           data: { type: 'test' }
         })
       });
@@ -376,7 +376,7 @@ export default function NotificationsSettingsScreen() {
                <p>• Client Token Check: <span className={diag.hasToken ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold'}>{diag.hasToken ? 'ACTIVE' : 'INACTIVE'}</span></p>
                {diag.iframe && (
                  <p className="text-amber-400 mt-2 font-sans font-semibold text-[11px] leading-tight uppercase">
-                   ⚠️ Open IndoGram in a dedicated tab to active-verify diagnostic tests.
+                   ⚠️ Open IndiGram in a dedicated tab to active-verify diagnostic tests.
                  </p>
                )}
             </div>
@@ -398,7 +398,7 @@ export default function NotificationsSettingsScreen() {
                 </div>
                 <div className="text-left">
                   <h4 className="text-[14px] font-semibold text-[var(--text-primary)] leading-tight">System Ringtone</h4>
-                  <p className="text-[12.5px] text-[var(--text-secondary)] font-normal mt-0.5 truncate leading-tight opacity-75">Default (IndoGram Custom ringtone)</p>
+                  <p className="text-[12.5px] text-[var(--text-secondary)] font-normal mt-0.5 truncate leading-tight opacity-75">Default (IndiGram Custom ringtone)</p>
                 </div>
               </div>
               <ChevronRight size={16} className="text-[var(--text-secondary)] opacity-15 group-hover:opacity-60 transition-all duration-200" />

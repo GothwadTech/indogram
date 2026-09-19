@@ -142,7 +142,7 @@ export default function ActiveSessionsScreen() {
           <div>
             <h4 className="text-xs font-bold text-[#0494f4]">Active Session Tracker</h4>
             <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">
-              We list all desktop, portable, and TV browser sessions currently signed into IndoGram. Terminated sessions are logged out in real-time.
+              We list all desktop, portable, and TV browser sessions currently signed into IndiGram. Terminated sessions are logged out in real-time.
             </p>
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function ActiveSessionsScreen() {
               <span>{isTerminatingAll ? 'Signing out devices...' : 'Log out from all other devices'}</span>
             </button>
             <p className="text-[10px] text-[var(--text-secondary)] text-center mt-3 leading-normal">
-              This will automatically terminate and sign out IndoGram from all browser tabs, TV monitors, and mobile displays except the current one.
+              This will automatically terminate and sign out IndiGram from all browser tabs, TV monitors, and mobile displays except the current one.
             </p>
           </div>
         )}

@@ -188,7 +188,7 @@ const upload = multer({
 
 // API routes
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", message: "IndoGram Server is running" });
+  res.json({ status: "ok", message: "IndiGram Server is running" });
 });
 
 // Real Telegram MTProto OTP Dispatch Router
@@ -207,7 +207,7 @@ app.post("/api/telegram/send-code", async (req, res) => {
       return res.json({
         success: false,
         error: "credentials_missing",
-        message: "Telegram API ID and API Hash are not configured yet. Please open the Settings menu or configure them locally on IndoGram."
+        message: "Telegram API ID and API Hash are not configured yet. Please open the Settings menu or configure them locally on IndiGram."
       });
     }
 
@@ -365,7 +365,7 @@ async function getTelegramClient(sessionTokenOrString: string): Promise<Telegram
   const sData = sessionTokenManager.getSessionData(cleanSession);
   const sessionString = sData ? sData.sessionString : cleanSession;
   const apiId = sData?.apiId || Number(process.env.VITE_TELEGRAM_API_ID || "2040");
-  const apiHash = sData?.apiHash || process.env.VITE_TELEGRAM_API_HASH || "indogram_sandbox_hash";
+  const apiHash = sData?.apiHash || process.env.VITE_TELEGRAM_API_HASH || "indigram_sandbox_hash";
 
   let cachedClient = authenticatedClients.get(sessionString);
   if (cachedClient) {
@@ -405,7 +405,7 @@ function isMockPeer(peerId: any): boolean {
   const mockList = [
     "tg_news_channel", "indo_ai_bot", "indo_dev_group", "pavel_durov", "indo_support",
     "user_durov", "user_alice", "user_nikolai", "user_elena", "user_viktor", "user_clara",
-    "indogram_news", "indogram_devs", "ai_chat"
+    "indigram_news", "indigram_devs", "ai_chat"
   ];
   if (mockList.includes(peerStr)) return true;
   
@@ -877,7 +877,7 @@ app.post("/api/telegram/search-global", async (req, res) => {
       const name = `${u.firstName || ""} ${u.lastName || ""}`.trim() || u.username || "Telegram User";
       return {
         id,
-        email: `${u.username || id}@indogram.org`,
+        email: `${u.username || id}@indigram.org`,
         username: u.username || "",
         full_name: name,
         bio: u.about || "Telegram User",
@@ -1030,10 +1030,10 @@ app.get("/sitemap.xml", (req, res) => {
   res.setHeader("Content-Type", "application/xml");
   res.send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://indogram.gothwad.workers.dev/</loc><priority>1.0</priority><changefreq>daily</changefreq></url>
-  <url><loc>https://indogram.gothwad.workers.dev/tools</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://indogram.gothwad.workers.dev/chats</loc><priority>0.9</priority><changefreq>always</changefreq></url>
-  <url><loc>https://indogram.gothwad.workers.dev/reels</loc><priority>0.8</priority><changefreq>always</changefreq></url>
+  <url><loc>https://indigram.gothwad.workers.dev/</loc><priority>1.0</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://indigram.gothwad.workers.dev/tools</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://indigram.gothwad.workers.dev/chats</loc><priority>0.9</priority><changefreq>always</changefreq></url>
+  <url><loc>https://indigram.gothwad.workers.dev/reels</loc><priority>0.8</priority><changefreq>always</changefreq></url>
 </urlset>`);
 });
 
@@ -1053,7 +1053,7 @@ app.get("/.well-known/assetlinks.json", (req, res) => {
         "relation": ["delegate_permission/common.handle_all_urls"],
         "target": {
           "namespace": "android_app",
-          "package_name": "com.gothwad.indogram",
+          "package_name": "com.gothwad.indigram",
           "sha256_cert_fingerprints": [
             "F1:A1:DA:3C:A9:74:9C:13:B9:92:EF:CD:AA:E1:92:BB:D4:57:3E:04:9E:FC:D7:E5:A9:DF:11:80:FF:E3:A3:AA"
           ]
@@ -1262,7 +1262,7 @@ app.post("/api/indo-ai", async (req, res) => {
     
     // Extract system instruction
     const systemMsg = formattedMessages.find(m => m.role === "system");
-    const systemInstruction = systemMsg ? (systemMsg.content || systemMsg.text) : "You are Indi AI, a helpful and friendly assistant for IndoGram.";
+    const systemInstruction = systemMsg ? (systemMsg.content || systemMsg.text) : "You are Indi AI, a helpful and friendly assistant for IndiGram.";
 
     // Format thread to Gemini dynamic-contents array
     const conversationContents = formattedMessages
@@ -1467,7 +1467,7 @@ app.get(["/auth/github/callback", "/auth/github/callback/"], async (req, res) =>
               }, 500);
             } else {
               // If no opener, don't just redirect inside the popup as it fails outside iframe
-              document.getElementById('status').innerText = 'Authenticated! Please return to IndoGram.';
+              document.getElementById('status').innerText = 'Authenticated! Please return to IndiGram.';
               document.getElementById('loader').style.display = 'none';
               document.getElementById('success-icon').style.display = 'block';
             }

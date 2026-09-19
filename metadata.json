@@ -1,5 +1,5 @@
 {
-  "name": "IndoGram",
+  "name": "IndiGram",
   "description": "Ultimately-polished, offline-first secure web companion client powered by the Telegram MTProto engine.",
   "requestFramePermissions": [
     "camera",

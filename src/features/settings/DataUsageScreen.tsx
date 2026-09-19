@@ -119,7 +119,7 @@ export default function DataUsageScreen() {
         <div className="px-8 text-center opacity-40 py-10">
            <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--text-primary)] leading-relaxed">
               Statistics collected since <br/>
-              installation of IndoGram 
+              installation of IndiGram 
            </p>
         </div>
       </div>

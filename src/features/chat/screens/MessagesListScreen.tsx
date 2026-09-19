@@ -61,7 +61,7 @@ export default function MessagesListScreen() {
 
         {/* Footer Info */}
         <div className="py-10 flex flex-col items-center gap-2 opacity-30 mt-auto">
-          <span className="text-[var(--text-secondary)] text-[10px] font-black tracking-[0.3em] uppercase">IndoGram Messages</span>
+          <span className="text-[var(--text-secondary)] text-[10px] font-black tracking-[0.3em] uppercase">IndiGram Messages</span>
           <div className="flex items-center gap-1.5 grayscale">
             <div className="h-0.5 w-4 bg-[var(--text-secondary)] opacity-20"></div>
             <span className="text-[var(--text-secondary)] text-[8px] font-bold uppercase tracking-tighter">End-to-end encrypted</span>
