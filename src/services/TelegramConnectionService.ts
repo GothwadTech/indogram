@@ -10,6 +10,49 @@ export interface TelegramSession {
   sessionHash: string;
 }
 
+async function safeJsonFetch(url: string, options: RequestInit): Promise<{ success: boolean; data?: any; error?: string; message?: string }> {
+  try {
+    const res = await fetch(url, options);
+    const text = await res.text();
+    let data: any = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      // not valid JSON (e.g. HTML 404 or Cloudflare error page)
+    }
+
+    if (!res.ok) {
+      let errMsg = data?.message || data?.error;
+      if (!errMsg) {
+        if (res.status === 404) {
+          errMsg = `Backend API route not found (${res.status} 404). Your Cloudflare setup is serving static files without the backend API server. Ensure Cloudflare Worker or backend proxy is active.`;
+        } else if (res.status === 502 || res.status === 521 || res.status === 504) {
+          errMsg = `Backend server unreachable (${res.status} Bad Gateway). Cloudflare cannot connect to origin server.`;
+        } else {
+          errMsg = `Server error ${res.status}: ${text ? text.slice(0, 160) : 'Empty response'}`;
+        }
+      }
+      return { success: false, error: `http_${res.status}`, message: errMsg };
+    }
+
+    if (!data) {
+      return {
+        success: false,
+        error: 'empty_response',
+        message: `Empty response received from server (${res.status} OK). Please check backend server logs.`
+      };
+    }
+
+    return { success: true, data };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: 'network_failed',
+      message: err.message || 'Network request failed. Please check internet connection or server availability.'
+    };
+  }
+}
+
 class TelegramConnectionServiceImpl {
   private apiId: string = '';
   private apiHash: string = '';
@@ -97,42 +140,41 @@ class TelegramConnectionServiceImpl {
   public async sendTelegramOtp(phone: string): Promise<{ success: boolean; sessionHash?: string; error?: string; message?: string }> {
     this.notifyStatus(`[MTProto] requesting auth.sendCode for ${phone}`);
     
-    try {
-      const response = await fetch('/api/telegram/send-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone,
-          apiId: this.apiId || undefined,
-          apiHash: this.apiHash || undefined,
-        })
-      });
-      
-      const result = await response.json();
-      if (!result.success) {
-        return {
-          success: false,
-          error: result.error,
-          message: result.message
-        };
-      }
-
-      // Create secure Web Crypto broker session hash
-      const sessionHash = result.phoneCodeHash || await this.generateSecureBrokerHash(phone, 'otp_salt');
-      
-      // Save temporary state
-      storage.setItem('grix_temp_auth_phone', phone);
-      storage.setItem('grix_temp_session_hash', sessionHash);
-
-      return { success: true, sessionHash };
-    } catch (err: any) {
-      console.error('[TelegramConnection] OTP dispatch request exception:', err);
+    const res = await safeJsonFetch('/api/telegram/send-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone,
+        apiId: this.apiId || undefined,
+        apiHash: this.apiHash || undefined,
+      })
+    });
+    
+    if (!res.success || !res.data) {
       return {
         success: false,
-        error: 'network_failed',
-        message: err.message || 'Unable to establish secure tunnel to Telegram broker.'
+        error: res.error || 'request_failed',
+        message: res.message || 'Unable to establish secure tunnel to Telegram broker.'
       };
     }
+
+    const result = res.data;
+    if (!result.success) {
+      return {
+        success: false,
+        error: result.error,
+        message: result.message
+      };
+    }
+
+    // Create secure Web Crypto broker session hash
+    const sessionHash = result.phoneCodeHash || await this.generateSecureBrokerHash(phone, 'otp_salt');
+    
+    // Save temporary state
+    storage.setItem('grix_temp_auth_phone', phone);
+    storage.setItem('grix_temp_session_hash', sessionHash);
+
+    return { success: true, sessionHash };
   }
 
   /**
@@ -151,7 +193,7 @@ class TelegramConnectionServiceImpl {
     }
 
     try {
-      const response = await fetch('/api/telegram/verify-code', {
+      const res = await safeJsonFetch('/api/telegram/verify-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -162,14 +204,22 @@ class TelegramConnectionServiceImpl {
         })
       });
 
-      const result = await response.json();
-      if (!result.success) {
-        return {
-          success: false,
-          error: result.error,
-          message: result.message
-        };
-      }
+    if (!res.success || !res.data) {
+      return {
+        success: false,
+        error: res.error || 'request_failed',
+        message: res.message || 'Unable to verify code with Telegram broker.'
+      };
+    }
+
+    const result = res.data;
+    if (!result.success) {
+      return {
+        success: false,
+        error: result.error,
+        message: result.message
+      };
+    }
 
       const tempHash = storage.getItem('grix_temp_session_hash') || 'temp_auth_hash';
 

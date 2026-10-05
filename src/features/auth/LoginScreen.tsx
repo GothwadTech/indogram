@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Phone, ShieldCheck, Lock, Edit3, ChevronDown, Globe, QrCode, Fingerprint, Laptop, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
+import { Phone, ShieldCheck, Lock, Edit3, ChevronDown, Globe, QrCode, Fingerprint, Laptop, RefreshCw, AlertCircle, Loader2, Copy, Check } from 'lucide-react';
 import { storage } from '../../services/StorageService';
 import { TelegramConnectionService } from '../../services/TelegramConnectionService';
 
@@ -29,6 +29,25 @@ export default function LoginScreen() {
   const [step, setStep] = useState<'phone' | 'otp'>('phone'); 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [copiedError, setCopiedError] = useState(false);
+
+  const handleCopyError = () => {
+    if (!error) return;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        navigator.clipboard.writeText(error);
+      } else {
+        const el = document.createElement('textarea');
+        el.value = error;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+      }
+      setCopiedError(true);
+      setTimeout(() => setCopiedError(false), 2500);
+    } catch (_) {}
+  };
   
   // Real-time connection log traces from MTProto broker
   const [brokerLogs, setBrokerLogs] = useState<string[]>([]);
@@ -583,13 +602,31 @@ export default function LoginScreen() {
         </div>
 
         {error && (
-          <motion.p 
+          <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-red-500 text-[10px] font-bold text-center bg-red-500/5 py-2 rounded-lg border border-red-500/10 mt-4 w-full"
+            onClick={handleCopyError}
+            title="Click to copy error"
+            className="group relative cursor-pointer text-red-500 text-xs font-semibold bg-red-500/10 hover:bg-red-500/15 transition-all p-3 rounded-xl border border-red-500/20 mt-4 w-full flex items-start gap-2.5 active:scale-[0.99] select-text"
           >
-            {error}
-          </motion.p>
+            <AlertCircle size={16} className="text-red-500 shrink-0 mt-0.5" />
+            <div className="flex-1 text-left min-w-0">
+              <p className="text-[11px] font-bold text-red-400 break-words leading-tight">{error}</p>
+              <div className="flex items-center gap-1 mt-1.5 text-[10px] text-red-400/80 font-mono">
+                {copiedError ? (
+                  <>
+                    <Check size={12} className="text-emerald-400 inline" />
+                    <span className="text-emerald-400 font-bold">Copied to clipboard!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={11} className="inline opacity-70 group-hover:opacity-100" />
+                    <span>Tap to copy error</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </motion.div>
         )}
 
         {/* Dynamic Legal, Disclaimer and Indian Atmanirbhar Info with IndoGram branding */}
