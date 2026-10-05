@@ -17,6 +17,12 @@ export default defineConfig(({ mode }) => {
         'node:events': 'events',
         os: path.resolve(__dirname, 'src/lib/os-polyfill.ts'),
         'node:os': path.resolve(__dirname, 'src/lib/os-polyfill.ts'),
+        crypto: 'crypto-browserify',
+        'node:crypto': 'crypto-browserify',
+        stream: 'stream-browserify',
+        'node:stream': 'stream-browserify',
+        path: 'path-browserify',
+        'node:path': 'path-browserify',
         'ts-custom-error': path.resolve(__dirname, 'src/lib/custom-error-polyfill.ts'),
       },
       dedupe: ['react', 'react-dom'],
@@ -26,7 +32,7 @@ export default defineConfig(({ mode }) => {
       'process.env': {},
     },
     optimizeDeps: {
-      include: ['events', 'buffer'],
+      include: ['events', 'buffer', 'crypto-browserify', 'stream-browserify', 'path-browserify'],
       esbuildOptions: {
         define: {
           global: 'globalThis',

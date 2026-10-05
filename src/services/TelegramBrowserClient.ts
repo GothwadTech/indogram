@@ -1,11 +1,12 @@
-// Client-side Telegram Client for IndoGram / GrixGram
-// Communicates with Official MTProto Gateway via backend proxy
-// Zero browser node-module dependency (no crypto, os, or buffer crashes)
+// 100% Client-Side Direct MTProto Client for Telegram Web & Cloudflare Pages
+// Connects directly to Telegram's production WebSockets (useWSS: true)
+// Fully compatible with Cloudflare Pages (zero backend server required)
 
+import { TelegramClient, Api } from 'telegram';
+import { StringSession } from 'telegram/sessions/index.js';
 import { storage } from './StorageService';
 import { IndexedDBService } from './IndexedDBService';
 import { AndroidBridgeService } from './AndroidBridgeService';
-import { authService } from '../features/auth/services/authService';
 
 export interface TelegramDialog {
   id: string;
@@ -68,81 +69,291 @@ function isMockPeer(peerId: any): boolean {
   return false;
 }
 
+function preparePeer(peerId: any): any {
+  if (!peerId) return peerId;
+  const peerStr = String(peerId).trim();
+  if (/^-?\d+$/.test(peerStr)) {
+    try {
+      return BigInt(peerStr);
+    } catch {
+      return Number(peerStr);
+    }
+  }
+  return peerStr;
+}
+
 class TelegramBrowserClientImpl {
+  private client: TelegramClient | null = null;
+  private pendingClient: TelegramClient | null = null;
+  private isConnecting: boolean = false;
+
+  private getCredentials(): { apiId: number; apiHash: string } {
+    const rawId = storage.getItem('grix_tg_api_id') || import.meta.env.VITE_TELEGRAM_API_ID || '2040';
+    const apiHash = storage.getItem('grix_tg_api_hash') || import.meta.env.VITE_TELEGRAM_API_HASH || 'b18441a1ff607e10a989891a5462e627';
+    return {
+      apiId: parseInt(rawId, 10) || 2040,
+      apiHash: apiHash.trim(),
+    };
+  }
+
+  private getClientParams() {
+    const isMobile = typeof navigator !== 'undefined' && /Mobi|Android|iPhone/i.test(navigator.userAgent);
+    return {
+      connectionRetries: 5,
+      useWSS: true,
+      deviceModel: isMobile ? 'Mobile Web' : 'Desktop Web',
+      systemVersion: '1.0.0',
+      appVersion: 'IndoGram 1.0.0',
+      langCode: 'en',
+      systemLangCode: 'en',
+    };
+  }
+
   public getSessionString(): string {
-    return authService.getSessionString();
+    return storage.getItem('grix_tg_string_session') || '';
   }
 
-  // 1. Send OTP Code directly to phone via Official MTProto Gateway
-  public async sendCode(phone: string): Promise<{ success: boolean; phoneCodeHash?: string; error?: string; message?: string }> {
-    const res = await authService.sendOtp(phone);
-    return {
-      success: res.success,
-      phoneCodeHash: res.phoneCodeHash || res.sessionToken,
-      error: res.error,
-      message: res.message,
-    };
+  // Connect to Telegram MTProto Gateway directly via WebSocket
+  public async getClient(): Promise<TelegramClient | null> {
+    const sessionStr = this.getSessionString();
+    if (!sessionStr) return null;
+
+    if (this.client && this.client.connected) {
+      return this.client;
+    }
+
+    if (this.isConnecting) {
+      let attempts = 0;
+      while (this.isConnecting && attempts < 20) {
+        await new Promise((r) => setTimeout(r, 150));
+        attempts++;
+      }
+      if (this.client && this.client.connected) {
+        return this.client;
+      }
+    }
+
+    this.isConnecting = true;
+    try {
+      const { apiId, apiHash } = this.getCredentials();
+      const client = new TelegramClient(new StringSession(sessionStr), apiId, apiHash, this.getClientParams());
+
+      (client as any)._loopStarted = true;
+      await client.connect();
+      this.client = client;
+      return this.client;
+    } catch (err) {
+      console.warn('[TelegramBrowserClient] Error connecting directly to Telegram gateway:', err);
+      return null;
+    } finally {
+      this.isConnecting = false;
+    }
   }
 
-  // 2. Sign In with OTP Code
+  // 1. Send OTP Code directly to phone via Telegram WebSockets
+  public async sendCode(phone: string): Promise<{ success: boolean; phoneCodeHash?: string; error?: string; message?: string; isCodeViaApp?: boolean }> {
+    try {
+      const { apiId, apiHash } = this.getCredentials();
+
+      if (this.pendingClient) {
+        try { await this.pendingClient.disconnect(); } catch (_) {}
+        this.pendingClient = null;
+      }
+
+      console.log(`[TelegramBrowserClient] Direct WSS connect to Telegram for: ${phone}...`);
+      const client = new TelegramClient(new StringSession(''), apiId, apiHash, this.getClientParams());
+
+      (client as any)._loopStarted = true;
+      await client.connect();
+
+      const { phoneCodeHash, isCodeViaApp } = await client.sendCode(
+        { apiId, apiHash },
+        phone
+      );
+
+      this.pendingClient = client;
+      storage.setItem('grix_temp_auth_phone', phone);
+      storage.setItem('grix_temp_session_hash', phoneCodeHash);
+
+      console.log(`[TelegramBrowserClient] Code successfully dispatched via MTProto to: ${phone}`);
+      return {
+        success: true,
+        phoneCodeHash,
+        isCodeViaApp: !!isCodeViaApp,
+        message: isCodeViaApp
+          ? 'Code sent to your official Telegram app.'
+          : 'SMS OTP sent to your phone number.',
+      };
+    } catch (err: any) {
+      console.error('[TelegramBrowserClient] sendCode failure:', err);
+      const code = err.errorMessage || err.code || 'SEND_CODE_FAILED';
+      let message = err.errorMessage || err.message || 'Failed to dispatch Telegram code.';
+      if (code === 'PHONE_NUMBER_INVALID') message = 'The phone number you entered is invalid.';
+      if (code.includes('FLOOD_WAIT')) message = 'Too many attempts. Telegram rate-limited this number temporarily.';
+
+      return {
+        success: false,
+        error: code,
+        message,
+      };
+    }
+  }
+
+  // 2. Sign In with OTP Code or 2FA Password
   public async signIn(phone: string, code: string, password?: string): Promise<{ success: boolean; sessionString?: string; user?: any; requiresPassword?: boolean; error?: string; message?: string }> {
-    const res = await authService.verifyOtp(code, password);
-    return {
-      success: res.success,
-      sessionString: res.sessionString,
-      user: res.user,
-      requiresPassword: res.requiresPassword,
-      error: res.error,
-      message: res.message,
-    };
+    try {
+      const phoneCodeHash = storage.getItem('grix_temp_session_hash') || '';
+      if (!phoneCodeHash) {
+        return { success: false, error: 'no_hash', message: 'Verification session expired. Please request a new code.' };
+      }
+
+      let client = this.pendingClient;
+      const { apiId, apiHash } = this.getCredentials();
+
+      if (!client || !client.connected) {
+        client = new TelegramClient(new StringSession(''), apiId, apiHash, this.getClientParams());
+        (client as any)._loopStarted = true;
+        await client.connect();
+      }
+
+      if (password) {
+        console.log(`[TelegramBrowserClient] Signing in with 2FA password...`);
+        await client.signInWithPassword(
+          { apiId, apiHash },
+          {
+            password: async () => password,
+            onError: (err) => { throw err; },
+          }
+        );
+      } else {
+        try {
+          await client.invoke(
+            new Api.auth.SignIn({
+              phoneNumber: phone,
+              phoneCodeHash,
+              phoneCode: code,
+            })
+          );
+        } catch (invokeErr: any) {
+          if (invokeErr.errorMessage === 'SESSION_PASSWORD_NEEDED') {
+            return {
+              success: false,
+              requiresPassword: true,
+              message: 'Two-Step Verification (Cloud Password) is required.',
+            };
+          }
+          throw invokeErr;
+        }
+      }
+
+      const sessionString = (client.session.save() as unknown) as string;
+      this.client = client;
+      this.pendingClient = null;
+
+      let me: any = null;
+      try {
+        me = await client.getMe();
+      } catch (_) {}
+
+      const userFullname = me?.firstName
+        ? `${me.firstName} ${me.lastName || ''}`.trim()
+        : `Telegram User (${phone})`;
+
+      const activeId = me?.id?.toString() || `tg_${Date.now()}`;
+      const username = me?.username || `user_${activeId.slice(-6)}`;
+
+      const userObj = {
+        id: activeId,
+        firstName: me?.firstName || 'Telegram User',
+        lastName: me?.lastName || '',
+        username,
+        phone: me?.phone || phone,
+        avatar: me?.photo ? `https://t.me/i/userpic/320/${username || activeId}.jpg` : DEFAULT_AVATAR,
+      };
+
+      storage.setItem('grix_tg_string_session', sessionString);
+      storage.setItem('grix_active_account_id', activeId);
+      storage.setItem('grix_tg_user_id', activeId);
+      storage.setItem('grix_active_email', `telegram_${phone.replace(/\s+/g, '')}@indogram.org`);
+      storage.setItem('grix_user_fullname', userFullname);
+      storage.setItem('grix_user_username', username);
+
+      const cachedUser = {
+        id: activeId,
+        email: `telegram_${phone.replace(/\s+/g, '')}@indogram.org`,
+        user_metadata: {
+          full_name: userFullname,
+          username,
+          avatar_url: userObj.avatar,
+        },
+      };
+      storage.setItem('grix_cached_user', JSON.stringify(cachedUser));
+
+      await IndexedDBService.set('kv_store', 'tg_string_session', sessionString);
+      await IndexedDBService.set('kv_store', 'tg_mtproto_session', {
+        sessionId: activeId,
+        phone,
+        apiId,
+        createdAt: Date.now(),
+        sessionHash: sessionString,
+      });
+
+      storage.removeItem('grix_temp_auth_phone');
+      storage.removeItem('grix_temp_session_hash');
+
+      AndroidBridgeService.notifyUserLoggedIn(activeId, phone, {
+        fullName: userFullname,
+        username,
+        sessionString,
+      });
+
+      return {
+        success: true,
+        sessionString,
+        user: userObj,
+        message: 'Successfully authorized with Telegram!',
+      };
+    } catch (err: any) {
+      console.error('[TelegramBrowserClient] signIn failure:', err);
+      const code = err.errorMessage || err.code || 'SIGNIN_FAILED';
+      let message = err.errorMessage || err.message || 'Verification failed. Please check the code.';
+      if (code === 'PHONE_CODE_INVALID') message = 'The verification code you entered is invalid.';
+      if (code === 'PHONE_CODE_EXPIRED') message = 'The verification code has expired.';
+      if (code === 'PASSWORD_HASH_INVALID') message = 'The 2FA Cloud Password you entered is incorrect.';
+
+      return {
+        success: false,
+        error: code,
+        message,
+      };
+    }
   }
 
   // 3. Fetch Dialogs (Conversations / Channels)
   public async getDialogs(limit: number = 30): Promise<TelegramDialog[]> {
-    const sessionString = this.getSessionString();
-
-    // 1. Check local IndexedDB cache first for instant UI response
     try {
       const cached = await IndexedDBService.get<TelegramDialog[]>('kv_store', 'tg_cached_dialogs');
       if (cached && Array.isArray(cached) && cached.length > 0) {
-        // Asynchronously update in background if we have an active session
-        if (sessionString) {
-          this.refreshDialogsFromGateway(sessionString, limit).catch(() => {});
-        }
         return cached;
       }
     } catch (_) {}
 
-    // 2. If session available, fetch from Official Gateway
-    if (sessionString) {
-      return await this.refreshDialogsFromGateway(sessionString, limit);
-    }
-
-    // 3. Return curated initial conversations if guest/new user
-    return this.getInitialDialogs();
-  }
-
-  private async refreshDialogsFromGateway(sessionString: string, limit: number): Promise<TelegramDialog[]> {
     try {
-      const res = await fetch('/api/telegram/dialogs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionString, limit }),
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.dialogs) && data.dialogs.length > 0) {
-        const mapped: TelegramDialog[] = data.dialogs.map((d: any) => ({
+      const client = await this.getClient();
+      if (client && client.connected) {
+        const dialogs = await client.getDialogs({ limit });
+        const mapped: TelegramDialog[] = dialogs.map((d: any) => ({
           id: String(d.id),
           type: d.isChannel ? 'channel' : (d.isGroup ? 'group' : 'direct'),
           otherUserId: String(d.id),
-          user: d.name || 'Telegram User',
+          user: d.title || d.name || 'Telegram User',
           username: d.name ? d.name.toLowerCase().replace(/\s+/g, '_') : 'user',
-          fullName: d.name || 'Telegram User',
-          lastMsg: d.lastMessage || 'Connected to Telegram',
-          lastMsgAt: new Date(d.lastMessageTime || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          time: new Date(d.lastMessageTime || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          avatar: d.avatar || DEFAULT_AVATAR,
-          unread: d.unreadCount > 0,
+          fullName: d.title || d.name || 'Telegram User',
+          lastMsg: d.message?.message || (d.message?.media ? '[Media]' : 'Connected to Telegram'),
+          lastMsgAt: d.message?.date ? new Date(d.message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Now',
+          time: d.message?.date ? new Date(d.message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Now',
+          avatar: DEFAULT_AVATAR,
+          unread: (d.unreadCount || 0) > 0,
           unreadCount: d.unreadCount || 0,
           isOnline: false,
           lastMsgStatus: 'read',
@@ -152,8 +363,9 @@ class TelegramBrowserClientImpl {
         return mapped;
       }
     } catch (err) {
-      console.warn('[TelegramBrowserClient] refreshDialogs error:', err);
+      console.warn('[TelegramBrowserClient] getDialogs error:', err);
     }
+
     return this.getInitialDialogs();
   }
 
@@ -161,72 +373,67 @@ class TelegramBrowserClientImpl {
   public async getMessages(peerId: string, limit: number = 50): Promise<TelegramMessage[]> {
     if (!peerId) return [];
 
-    // Check IndexedDB cache first
     try {
       const cached = await IndexedDBService.get<TelegramMessage[]>('messages', `chat_${peerId}`);
-      if (cached && cached.length > 0) {
-        return cached;
-      }
+      if (cached && cached.length > 0) return cached;
     } catch (_) {}
 
-    const sessionString = this.getSessionString();
-    if (sessionString && !isMockPeer(peerId)) {
-      try {
-        const res = await fetch('/api/telegram/messages', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionString, peerId, limit }),
-        });
-        const data = await res.json();
-        if (data.success && Array.isArray(data.messages)) {
-          await IndexedDBService.set('messages', `chat_${peerId}`, data.messages);
-          return data.messages;
-        }
-      } catch (err) {
-        console.warn('[TelegramBrowserClient] fetch messages error:', err);
+    try {
+      const client = await this.getClient();
+      if (client && client.connected && !isMockPeer(peerId)) {
+        const peer = preparePeer(peerId);
+        const msgs = await client.getMessages(peer, { limit });
+        const formatted: TelegramMessage[] = msgs.map((m: any) => ({
+          id: String(m.id),
+          text: m.message || '',
+          created_at: new Date(m.date * 1000).toISOString(),
+          sender_id: String(m.senderId || 'peer'),
+          sender_name: m.out ? 'You' : 'Peer',
+          senderName: m.out ? 'You' : 'Peer',
+          avatar: DEFAULT_AVATAR,
+          reply_to: m.replyToMsgId ? String(m.replyToMsgId) : undefined,
+        }));
+        await IndexedDBService.set('messages', `chat_${peerId}`, formatted);
+        return formatted;
       }
+    } catch (err) {
+      console.warn('[TelegramBrowserClient] getMessages error:', err);
     }
 
     return this.getMockMessages(peerId);
   }
 
-  // 5. Send Message
+  // 5. Send Message directly to Telegram
   public async sendMessage(peerId: string, message: string, mediaUrl?: string, replyToMsgId?: string): Promise<TelegramMessage | null> {
-    const sessionString = this.getSessionString();
-    const myUser = authService.getCurrentUser();
-    const senderId = myUser?.id || 'me';
-    const senderName = myUser?.firstName || 'You';
+    const myId = storage.getItem('grix_active_account_id') || 'me';
+    const myName = storage.getItem('grix_user_fullname') || 'You';
 
     const localMsg: TelegramMessage = {
       id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
       text: message,
       created_at: new Date().toISOString(),
-      sender_id: senderId,
-      sender_name: senderName,
-      senderName,
-      avatar: myUser?.avatar || DEFAULT_AVATAR,
+      sender_id: myId,
+      sender_name: myName,
+      senderName: myName,
+      avatar: DEFAULT_AVATAR,
       media_url: mediaUrl,
       reply_to: replyToMsgId,
     };
 
-    // Store immediately in IndexedDB for instant UI responsiveness
     try {
       const existing = (await IndexedDBService.get<TelegramMessage[]>('messages', `chat_${peerId}`)) || [];
       existing.push(localMsg);
       await IndexedDBService.set('messages', `chat_${peerId}`, existing);
     } catch (_) {}
 
-    // Send through Official Gateway if live peer
-    if (sessionString && !isMockPeer(peerId)) {
-      try {
-        await fetch('/api/telegram/send-message', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionString, peerId, message }),
-        });
-      } catch (err) {
-        console.warn('[TelegramBrowserClient] send message to gateway error:', err);
+    try {
+      const client = await this.getClient();
+      if (client && client.connected && !isMockPeer(peerId)) {
+        const peer = preparePeer(peerId);
+        await client.sendMessage(peer, { message });
       }
+    } catch (err) {
+      console.warn('[TelegramBrowserClient] sendMessage error:', err);
     }
 
     return localMsg;

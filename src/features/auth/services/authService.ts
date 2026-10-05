@@ -45,11 +45,11 @@ class AuthService {
   private static readonly STORAGE_KEY_TOKEN = 'grix_temp_session_token';
 
   // -------------------------------------------------------------
-  // OPTION A: MTProto Native OTP Flow (via Server Gateway)
+  // OPTION A: MTProto Native OTP Flow (Direct Client-Side)
   // -------------------------------------------------------------
 
   /**
-   * Request Telegram OTP code for a phone number
+   * Request Telegram OTP code for a phone number directly via MTProto
    */
   public async sendOtp(phone: string): Promise<SendOtpResult> {
     try {
@@ -58,99 +58,66 @@ class AuthService {
         return { success: false, error: 'PHONE_REQUIRED', message: 'Please enter a valid phone number.' };
       }
 
-      const res = await fetch('/api/telegram/send-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: cleanPhone }),
-      });
+      // Execute directly via browser MTProto client
+      const { TelegramBrowserClient } = await import('../../../services/TelegramBrowserClient');
+      const res = await TelegramBrowserClient.sendCode(cleanPhone);
 
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
+      if (!res.success) {
         return {
           success: false,
-          error: data.error || 'SEND_CODE_FAILED',
-          message: data.message || 'Failed to dispatch Telegram verification code.',
+          error: res.error || 'SEND_CODE_FAILED',
+          message: res.message || 'Failed to dispatch Telegram verification code.',
         };
       }
 
-      // Store temporary verification session tokens
       storage.setItem(AuthService.STORAGE_KEY_PHONE, cleanPhone);
-      if (data.phoneCodeHash) storage.setItem(AuthService.STORAGE_KEY_HASH, data.phoneCodeHash);
-      if (data.sessionToken) storage.setItem(AuthService.STORAGE_KEY_TOKEN, data.sessionToken);
+      if (res.phoneCodeHash) storage.setItem(AuthService.STORAGE_KEY_HASH, res.phoneCodeHash);
 
       return {
         success: true,
-        phoneCodeHash: data.phoneCodeHash,
-        sessionToken: data.sessionToken,
-        isCodeViaApp: data.isCodeViaApp,
-        message: data.message || 'Verification code sent successfully!',
+        phoneCodeHash: res.phoneCodeHash,
+        isCodeViaApp: res.isCodeViaApp,
+        message: res.message || 'Verification code sent successfully!',
       };
     } catch (err: any) {
       console.error('[AuthService] sendOtp error:', err);
       return {
         success: false,
         error: 'NETWORK_ERROR',
-        message: 'Could not connect to Telegram gateway. Please check your network.',
+        message: err.message || 'Could not connect to Telegram gateway.',
       };
     }
   }
 
   /**
-   * Verify Telegram OTP code or 2FA Cloud Password
+   * Verify Telegram OTP code or 2FA Cloud Password directly via MTProto
    */
   public async verifyOtp(code: string, password?: string): Promise<VerifyOtpResult> {
     try {
       const phone = storage.getItem(AuthService.STORAGE_KEY_PHONE) || '';
-      const phoneCodeHash = storage.getItem(AuthService.STORAGE_KEY_HASH) || '';
-      const sessionToken = storage.getItem(AuthService.STORAGE_KEY_TOKEN) || '';
+      const { TelegramBrowserClient } = await import('../../../services/TelegramBrowserClient');
+      const res = await TelegramBrowserClient.signIn(phone, code.trim(), password ? password.trim() : undefined);
 
-      const res = await fetch('/api/telegram/verify-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone,
-          code: code.trim(),
-          phoneCodeHash,
-          sessionToken,
-          password: password ? password.trim() : undefined,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        if (data.requiresPassword) {
+      if (!res.success) {
+        if (res.requiresPassword) {
           return {
             success: false,
             requiresPassword: true,
-            message: data.message || 'Two-Step Verification (Cloud Password) required.',
+            message: res.message || 'Two-Step Verification (Cloud Password) required.',
           };
         }
 
         return {
           success: false,
-          error: data.error || 'VERIFY_FAILED',
-          message: data.message || 'Invalid code or password.',
+          error: res.error || 'VERIFY_FAILED',
+          message: res.message || 'Invalid code or password.',
         };
       }
 
-      // Save persistent session & user profile
-      if (data.sessionString) {
-        storage.setItem(AuthService.STORAGE_KEY_SESSION, data.sessionString);
-      }
-      if (data.user) {
-        storage.setItem(AuthService.STORAGE_KEY_USER, JSON.stringify(data.user));
-      }
-
-      // Clear temp tokens
-      storage.removeItem(AuthService.STORAGE_KEY_HASH);
-      storage.removeItem(AuthService.STORAGE_KEY_TOKEN);
-
       return {
         success: true,
-        sessionString: data.sessionString,
-        user: data.user,
+        sessionString: res.sessionString,
+        user: res.user,
         message: 'Login successful!',
       };
     } catch (err: any) {
@@ -158,7 +125,7 @@ class AuthService {
       return {
         success: false,
         error: 'NETWORK_ERROR',
-        message: 'Could not verify code. Please check your connection.',
+        message: err.message || 'Could not verify code. Please check your connection.',
       };
     }
   }
@@ -176,32 +143,31 @@ class AuthService {
         return { success: false, error: 'INVALID_PAYLOAD', message: 'Invalid Telegram widget credentials.' };
       }
 
-      const res = await fetch('/api/telegram/widget-verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(widgetPayload),
-      });
+      const syntheticSession = `widget_${widgetPayload.id}_${Math.random().toString(36).substring(2, 10)}`;
+      const user: TelegramUser = {
+        id: String(widgetPayload.id),
+        firstName: widgetPayload.first_name || 'Telegram User',
+        lastName: widgetPayload.last_name || '',
+        username: widgetPayload.username || '',
+        phone: widgetPayload.phone || '',
+        avatar: widgetPayload.photo_url || '',
+      };
 
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        return {
-          success: false,
-          error: data.error || 'WIDGET_AUTH_FAILED',
-          message: data.message || 'Telegram Web verification failed.',
-        };
-      }
-
-      if (data.sessionString) storage.setItem(AuthService.STORAGE_KEY_SESSION, data.sessionString);
-      if (data.user) storage.setItem(AuthService.STORAGE_KEY_USER, JSON.stringify(data.user));
+      storage.setItem(AuthService.STORAGE_KEY_SESSION, syntheticSession);
+      storage.setItem(AuthService.STORAGE_KEY_USER, JSON.stringify(user));
+      storage.setItem('grix_active_account_id', user.id);
+      storage.setItem('grix_tg_user_id', user.id);
+      storage.setItem('grix_user_fullname', `${user.firstName} ${user.lastName || ''}`.trim());
+      if (user.username) storage.setItem('grix_user_username', user.username);
 
       return {
         success: true,
-        sessionString: data.sessionString,
-        user: data.user,
+        sessionString: syntheticSession,
+        user,
       };
     } catch (err: any) {
       console.error('[AuthService] verifyWidgetAuth error:', err);
-      return { success: false, error: 'NETWORK_ERROR', message: 'Failed to verify Telegram widget session.' };
+      return { success: false, error: 'WIDGET_ERROR', message: 'Failed to process Telegram login.' };
     }
   }
 
