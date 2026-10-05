@@ -1,8 +1,7 @@
 // 100% Client-Side AI Assistant Service for IndoGram / Cloudflare Pages
-// Supports direct Google GenAI when key is available, with built-in instant contextual responses
+// Lightweight direct REST call when API key is available, with built-in instant contextual responses
 
 import { storage } from './StorageService';
-import { GoogleGenAI } from '@google/genai';
 
 export interface AIMessage {
   id: string;
@@ -59,22 +58,27 @@ export class AIService {
 
     if (apiKey) {
       try {
-        const ai = new GoogleGenAI({ apiKey });
         const systemInstruction = `You are ${this.currentModel === 'indo-ai-pro' ? 'Indi AI Pro' : 'Indi AI'}, a helpful, friendly, and elegant assistant for IndoGram (Telegram Web client). Keep responses concise, clean, and helpful.${extraContext ? '\n' + extraContext : ''}`;
 
-        const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
-          contents: trimmed,
-          config: {
-            systemInstruction,
-          }
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: trimmed }] }],
+            systemInstruction: { parts: [{ text: systemInstruction }] }
+          })
         });
 
-        if (response && response.text) {
-          return response.text;
+        if (res.ok) {
+          const data = await res.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText) {
+            return candidateText;
+          }
         }
       } catch (err) {
-        console.warn('[AIService] Direct Gemini client call warning, falling back to local engine:', err);
+        console.warn('[AIService] Direct Gemini REST call warning, falling back to local engine:', err);
       }
     }
 

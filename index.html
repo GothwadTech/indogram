@@ -200,6 +200,52 @@
         window.Buffer = BufferShim;
         globalThis.Buffer = BufferShim;
       }
+
+      // Global EventEmitter Shim
+      function EventEmitterShim() {
+        this._events = Object.create(null);
+      }
+      EventEmitterShim.prototype.on = function(type, listener) {
+        if (!this._events[type]) this._events[type] = [];
+        this._events[type].push(listener);
+        return this;
+      };
+      EventEmitterShim.prototype.addListener = EventEmitterShim.prototype.on;
+      EventEmitterShim.prototype.once = function(type, listener) {
+        var self = this;
+        function g() {
+          self.removeListener(type, g);
+          listener.apply(this, arguments);
+        }
+        g.listener = listener;
+        return this.on(type, g);
+      };
+      EventEmitterShim.prototype.emit = function(type) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        var handlers = this._events[type];
+        if (!handlers) return false;
+        var copy = handlers.slice();
+        for (var i = 0; i < copy.length; i++) copy[i].apply(this, args);
+        return true;
+      };
+      EventEmitterShim.prototype.removeListener = function(type, listener) {
+        var list = this._events[type];
+        if (!list) return this;
+        var idx = list.indexOf(listener);
+        if (idx !== -1) list.splice(idx, 1);
+        return this;
+      };
+      EventEmitterShim.prototype.off = EventEmitterShim.prototype.removeListener;
+      EventEmitterShim.prototype.removeAllListeners = function(type) {
+        if (type) delete this._events[type];
+        else this._events = Object.create(null);
+        return this;
+      };
+      EventEmitterShim.EventEmitter = EventEmitterShim;
+      window.EventEmitter = EventEmitterShim;
+      globalThis.EventEmitter = EventEmitterShim;
+      window.events = { EventEmitter: EventEmitterShim, default: EventEmitterShim };
+      globalThis.events = window.events;
     </script>
 
     <script>

@@ -13,6 +13,9 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, '.'),
         util: path.resolve(__dirname, 'src/lib/util-polyfill.ts'),
         'node:util': path.resolve(__dirname, 'src/lib/util-polyfill.ts'),
+        events: 'events',
+        'node:events': 'events',
+        'ts-custom-error': path.resolve(__dirname, 'src/lib/custom-error-polyfill.ts'),
       },
       dedupe: ['react', 'react-dom'],
     },
@@ -21,6 +24,7 @@ export default defineConfig(({ mode }) => {
       'process.env': {},
     },
     optimizeDeps: {
+      include: ['events', 'buffer'],
       esbuildOptions: {
         define: {
           global: 'globalThis',
