@@ -1276,7 +1276,7 @@ app.post("/api/indo-ai", async (req, res) => {
       });
 
     const mType = model || modelType || 'indo-ai';
-    const modelId = "gemini-3.5-flash"; // Active, highly performant, free-tier model
+    const modelId = "gemini-2.5-flash"; // Active, highly performant, free-tier model
 
     const response = await ai.models.generateContent({
       model: modelId,
