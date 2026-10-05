@@ -1,6 +1,8 @@
 import { IndexedDBService } from './IndexedDBService';
 import { storage } from './StorageService';
 import { AndroidBridgeService } from './AndroidBridgeService';
+import { TelegramClient, Api } from 'telegram';
+import { StringSession } from 'telegram/sessions';
 
 export interface TelegramSession {
   sessionId: string;
@@ -71,6 +73,8 @@ class TelegramConnectionServiceImpl {
   private isConnected: boolean = false;
   private ws: WebSocket | null = null;
   private statusListeners: ((status: string) => void)[] = [];
+  private directClient: TelegramClient | null = null;
+  private pendingPhoneCodeHash: string = '';
 
   constructor() {
     this.apiId = import.meta.env.VITE_TELEGRAM_API_ID || '';
@@ -81,10 +85,10 @@ class TelegramConnectionServiceImpl {
   private loadEnvCredentials() {
     // Dynamically retrieve stored or injected values
     if (!this.apiId) {
-      this.apiId = storage.getItem('grix_tg_api_id') || '2040'; // Fallback sandbox ID
+      this.apiId = storage.getItem('grix_tg_api_id') || '2040'; // Fallback official ID
     }
     if (!this.apiHash) {
-      this.apiHash = storage.getItem('grix_tg_api_hash') || 'grixgram_sandbox_hash';
+      this.apiHash = storage.getItem('grix_tg_api_hash') || 'b18441a1ff607e10a989891a5462e627';
     }
   }
 
@@ -152,41 +156,72 @@ class TelegramConnectionServiceImpl {
   public async sendTelegramOtp(phone: string): Promise<{ success: boolean; sessionHash?: string; error?: string; message?: string }> {
     this.notifyStatus(`[MTProto] requesting auth.sendCode for ${phone}`);
     
-    const res = await safeJsonFetch('/api/telegram/send-code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        phone,
-        apiId: this.apiId || undefined,
-        apiHash: this.apiHash || undefined,
-      })
-    });
-    
-    if (!res.success || !res.data) {
-      return {
-        success: false,
-        error: res.error || 'request_failed',
-        message: res.message || 'Unable to establish secure tunnel to Telegram broker.'
-      };
+    // First try backend if available (e.g. running Node server)
+    try {
+      const res = await safeJsonFetch('/api/telegram/send-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone,
+          apiId: this.apiId || undefined,
+          apiHash: this.apiHash || undefined,
+        })
+      });
+      
+      if (res.success && res.data?.success) {
+        const result = res.data;
+        const sessionHash = result.phoneCodeHash || await this.generateSecureBrokerHash(phone, 'otp_salt');
+        storage.setItem('grix_temp_auth_phone', phone);
+        storage.setItem('grix_temp_session_hash', sessionHash);
+        storage.removeItem('grix_using_client_mtproto');
+        return { success: true, sessionHash };
+      }
+    } catch (_) {
+      // Backend not accessible, fall back to browser MTProto
     }
 
-    const result = res.data;
-    if (!result.success) {
+    // Direct Browser MTProto Execution via WebSockets (Cloudflare Pages Static Mode)
+    this.notifyStatus(`[MTProto Browser] Connecting directly to Telegram MTProto Gateway via WebSockets...`);
+    storage.setItem('grix_using_client_mtproto', 'true');
+
+    try {
+      const apiIdNum = parseInt(this.apiId || '2040', 10);
+      const apiHash = this.apiHash || 'b18441a1ff607e10a989891a5462e627';
+
+      if (this.directClient) {
+        try { await this.directClient.disconnect(); } catch (_) {}
+        this.directClient = null;
+      }
+
+      this.directClient = new TelegramClient(new StringSession(''), apiIdNum, apiHash, {
+        connectionRetries: 5,
+        useWSS: true,
+      });
+
+      (this.directClient as any)._loopStarted = true;
+      await this.directClient.connect();
+
+      this.notifyStatus(`[MTProto Browser] Connected to Telegram gateway! Requesting OTP code...`);
+      const { phoneCodeHash } = await this.directClient.sendCode(
+        { apiId: apiIdNum, apiHash },
+        phone
+      );
+
+      this.pendingPhoneCodeHash = phoneCodeHash;
+      storage.setItem('grix_temp_auth_phone', phone);
+      storage.setItem('grix_temp_session_hash', phoneCodeHash);
+
+      this.notifyStatus(`[MTProto Browser] Telegram OTP code sent successfully to ${phone}!`);
+      return { success: true, sessionHash: phoneCodeHash };
+    } catch (directErr: any) {
+      console.error('[MTProto Browser Error]', directErr);
+      const msg = directErr.errorMessage || directErr.message || 'Failed to connect to Telegram MTProto gateway.';
       return {
         success: false,
-        error: result.error,
-        message: result.message
+        error: directErr.errorMessage || 'direct_mtproto_error',
+        message: `Telegram: ${msg}`
       };
     }
-
-    // Create secure Web Crypto broker session hash
-    const sessionHash = result.phoneCodeHash || await this.generateSecureBrokerHash(phone, 'otp_salt');
-    
-    // Save temporary state
-    storage.setItem('grix_temp_auth_phone', phone);
-    storage.setItem('grix_temp_session_hash', sessionHash);
-
-    return { success: true, sessionHash };
   }
 
   /**
@@ -204,6 +239,87 @@ class TelegramConnectionServiceImpl {
       };
     }
 
+    const isDirectClient = storage.getItem('grix_using_client_mtproto') === 'true';
+
+    // Direct Browser MTProto verification
+    if (isDirectClient && this.directClient) {
+      try {
+        const phoneCodeHash = this.pendingPhoneCodeHash || storage.getItem('grix_temp_session_hash') || '';
+        this.notifyStatus(`[MTProto Browser] Signing in directly via browser WebSocket...`);
+
+        await this.directClient.invoke(
+          new Api.auth.SignIn({
+            phoneNumber: phone,
+            phoneCodeHash,
+            phoneCode: code,
+          })
+        );
+
+        const stringSession = (this.directClient.session.save() as unknown) as string;
+        let me: any = null;
+        try {
+          me = await this.directClient.getMe();
+        } catch (_) {}
+
+        const session: TelegramSession = {
+          sessionId: `tg_session_${Date.now()}`,
+          phone,
+          apiId: this.apiId,
+          createdAt: Date.now(),
+          sessionHash: phoneCodeHash,
+        };
+
+        await IndexedDBService.set('kv_store', 'tg_mtproto_session', session);
+        await IndexedDBService.set('kv_store', 'tg_string_session', stringSession);
+        storage.setItem('grix_tg_string_session', stringSession);
+
+        const userFullname = me?.firstName 
+          ? `${me.firstName} ${me.lastName || ''}`.trim()
+          : `Telegram User (${phone})`;
+
+        const activeId = me?.id?.toString() || session.sessionId;
+        storage.setItem('grix_active_account_id', activeId);
+        if (me?.id) {
+          storage.setItem('grix_tg_user_id', me.id.toString());
+        }
+        storage.setItem('grix_active_email', `telegram_${phone.replace(/\s+/g, '')}@grixgram.net`);
+        storage.setItem('grix_user_fullname', userFullname);
+        
+        const username = me?.username || `user_${session.sessionId.substring(11, 16)}`;
+        storage.setItem('grix_user_username', username);
+
+        const fakeUser = {
+          id: activeId,
+          email: `telegram_${phone.replace(/\s+/g, '')}@grixgram.net`,
+          user_metadata: {
+            full_name: userFullname,
+            username: username,
+          },
+        };
+        storage.setItem('grix_cached_user', JSON.stringify(fakeUser));
+
+        storage.removeItem('grix_temp_auth_phone');
+        storage.removeItem('grix_temp_session_hash');
+        storage.removeItem('grix_using_client_mtproto');
+
+        AndroidBridgeService.notifyUserLoggedIn(activeId, phone, {
+          fullName: userFullname,
+          username,
+          sessionString: stringSession
+        });
+
+        this.notifyStatus('[MTProto Browser] Active Telegram session successfully established!');
+        return { success: true, session };
+      } catch (err: any) {
+        console.error('[MTProto Browser SignIn Error]', err);
+        return {
+          success: false,
+          error: err.errorMessage || err.message || 'signin_failed',
+          message: `Telegram: ${err.errorMessage || err.message || 'Invalid verification code.'}`
+        };
+      }
+    }
+
     try {
       const res = await safeJsonFetch('/api/telegram/verify-code', {
         method: 'POST',
@@ -216,22 +332,22 @@ class TelegramConnectionServiceImpl {
         })
       });
 
-    if (!res.success || !res.data) {
-      return {
-        success: false,
-        error: res.error || 'request_failed',
-        message: res.message || 'Unable to verify code with Telegram broker.'
-      };
-    }
+      if (!res.success || !res.data) {
+        return {
+          success: false,
+          error: res.error || 'request_failed',
+          message: res.message || 'Unable to verify code with Telegram broker.'
+        };
+      }
 
-    const result = res.data;
-    if (!result.success) {
-      return {
-        success: false,
-        error: result.error,
-        message: result.message
-      };
-    }
+      const result = res.data;
+      if (!result.success) {
+        return {
+          success: false,
+          error: result.error,
+          message: result.message
+        };
+      }
 
       const tempHash = storage.getItem('grix_temp_session_hash') || 'temp_auth_hash';
 
@@ -243,10 +359,8 @@ class TelegramConnectionServiceImpl {
         sessionHash: tempHash,
       };
 
-      // Store secure session credentials directly in our custom client-side IndexedDBService
       await IndexedDBService.set('kv_store', 'tg_mtproto_session', session);
 
-      // If server returned StringSession, save it dynamically
       if (result.sessionString) {
         await IndexedDBService.set('kv_store', 'tg_string_session', result.sessionString);
         storage.setItem('grix_tg_string_session', result.sessionString);
@@ -256,7 +370,6 @@ class TelegramConnectionServiceImpl {
         ? `${result.user.firstName} ${result.user.lastName || ''}`.trim()
         : `Telegram User (${phone})`;
 
-      // Write primary app state
       const activeId = result.user?.id?.toString() || session.sessionId;
       storage.setItem('grix_active_account_id', activeId);
       if (result.user?.id) {
@@ -272,7 +385,6 @@ class TelegramConnectionServiceImpl {
         storage.setItem('grix_user_username', username);
       }
 
-      // Sync user session details for AuthProvider
       const fakeUser = {
         id: result.user?.id?.toString() || session.sessionId,
         email: `telegram_${phone.replace(/\s+/g, '')}@grixgram.net`,
@@ -283,11 +395,9 @@ class TelegramConnectionServiceImpl {
       };
       storage.setItem('grix_cached_user', JSON.stringify(fakeUser));
       
-      // Clear temporary data keys
       storage.removeItem('grix_temp_auth_phone');
       storage.removeItem('grix_temp_session_hash');
 
-      // Notify native Android bridge (if running inside Android WebView)
       AndroidBridgeService.notifyUserLoggedIn(activeId, phone, {
         fullName: userFullname,
         username,
