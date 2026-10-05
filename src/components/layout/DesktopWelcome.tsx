@@ -21,7 +21,7 @@ export default function DesktopWelcome() {
             <div className="absolute inset-0 bg-gradient-to-tr from-[var(--primary)]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <img 
               src={APP_CONFIG?.LOGO_URL || "/assets/icon-512.png"} 
-              alt="IndiGram" 
+              alt="IndoGram" 
               className="w-full h-full object-contain filter drop-shadow-md"
             />
           </div>
@@ -38,7 +38,7 @@ export default function DesktopWelcome() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-2xl font-black text-[var(--text-primary)] tracking-tight mb-2 font-sans"
         >
-          IndiGram Companion Portal
+          IndoGram Companion Portal
         </motion.h2>
 
         <motion.p 

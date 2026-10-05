@@ -28,7 +28,7 @@ export default function SplashScreen({ }: SplashScreenProps) {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-3xl font-bold tracking-tight text-[var(--text-primary)]"
         >
-          IndiGram
+          IndoGram
         </motion.span>
       </div>
     </div>

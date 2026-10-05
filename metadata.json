@@ -1,6 +1,6 @@
 {
-  "name": "IndiGram",
-  "description": "IndiGram is an ultra-modern, high-performing secure messaging platform powered by Telegram. Features elegant bento-grids, dark cosmic themes, and advanced features.",
+  "name": "IndoGram",
+  "description": "IndoGram is an ultra-modern, high-performing secure messaging platform powered by Telegram. Features elegant bento-grids, dark cosmic themes, and advanced features.",
   "requestFramePermissions": [
     "camera",
     "microphone",

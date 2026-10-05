@@ -1,4 +1,4 @@
-// IndiGram Firebase Cloud Messaging Service Worker (Dynamic Client Portable Mode)
+// IndoGram Firebase Cloud Messaging Service Worker (Dynamic Client Portable Mode)
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js');
 
@@ -24,7 +24,7 @@ if (config.apiKey && config.projectId) {
     messaging.onBackgroundMessage((payload) => {
       console.log('[firebase-messaging-sw.js] Received background message: ', payload);
       
-      const title = payload.notification?.title || payload.data?.title || 'IndiGram';
+      const title = payload.notification?.title || payload.data?.title || 'IndoGram';
       const body = payload.notification?.body || payload.data?.body || 'New alert received';
       const icon = payload.notification?.icon || payload.data?.icon || '/assets/icon-192.png';
       
@@ -32,7 +32,7 @@ if (config.apiKey && config.projectId) {
         body: body,
         icon: icon,
         badge: '/assets/icon-192.png',
-        tag: payload.data?.conversationId || 'indigram-msg',
+        tag: payload.data?.conversationId || 'indogram-msg',
         renotify: true,
         data: {
           click_action: payload.data?.click_action || '/chats',

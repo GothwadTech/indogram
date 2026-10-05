@@ -77,7 +77,7 @@ export default function PWAInstallPrompt() {
               <Download className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-sm font-bold">Install IndiGram</p>
+              <p className="text-sm font-bold">Install IndoGram</p>
               <p className="text-[10px] opacity-80">Add to home screen for better experience</p>
             </div>
           </div>

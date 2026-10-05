@@ -1,12 +1,12 @@
 /**
- * IndiGram Native IndexedDB Service
+ * IndoGram Native IndexedDB Service
  *
  * Provides a lightweight, high-performance, asynchronous, non-blocking persistent database.
  * Extremely cost-efficient (0 database operations on load).
  * Fallbacks automatically to secure in-memory cache if IndexedDB is blocked or unavailable (e.g., private window / strict sandboxes).
  */
 
-const DB_NAME = 'indigram_offline_db_v2';
+const DB_NAME = 'indogram_offline_db_v2';
 const DB_VERSION = 1;
 
 class IndexedDBServiceImpl {
@@ -53,7 +53,7 @@ class IndexedDBServiceImpl {
         request.onsuccess = (event: any) => {
           this.db = event.target.result;
           this.isAvailable = true;
-          console.log('[IndexedDB] Connected successfully to IndiGram Offline DB.');
+          console.log('[IndexedDB] Connected successfully to IndoGram Offline DB.');
           resolve(this.db);
         };
 

@@ -89,7 +89,7 @@ export function useChatSync(receiverId: string | undefined, chatId: string, conv
 
   const [prevReceiverId, setPrevReceiverId] = useState<string | undefined>(receiverId);
 
-  // Synchronously update state on receiverId / convType change to prevent ANY IndiGram User / offline flicker
+  // Synchronously update state on receiverId / convType change to prevent ANY IndoGram User / offline flicker
   if (receiverId !== prevReceiverId) {
     setPrevReceiverId(receiverId);
     const cached = getInitialReceiverCached(receiverId, convType);
@@ -99,7 +99,7 @@ export function useChatSync(receiverId: string | undefined, chatId: string, conv
   }
 
   useEffect(() => {
-    // Check if we can instantly find details from cache to prevent the "IndiGram User / Offline" flicker
+    // Check if we can instantly find details from cache to prevent the "IndoGram User / Offline" flicker
     let cachedInfo = getInitialReceiverCached(receiverId, convType);
 
     if (cachedInfo) {

@@ -101,7 +101,7 @@ export default function ConsoleTerminal({
         try {
           const keysStr = safeGetLocalStorage('grix_multi_accounts');
           const keysArr = keysStr !== 'Not found' && keysStr !== 'Access Denied' ? JSON.parse(keysStr) : [];
-          loggerService.logCustom('success', '📊 IndiGram Telemetry Summary:');
+          loggerService.logCustom('success', '📊 IndoGram Telemetry Summary:');
           loggerService.logCustom('info', `· Registered Switch Accounts: ${keysArr.length}`);
           loggerService.logCustom('info', `· Network Status: ${navigator.onLine ? 'Connected (online)' : 'Disconnected (offline)'}`);
         } catch (e) {

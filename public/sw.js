@@ -1,5 +1,5 @@
-// IndiGram Service Worker
-const CACHE_NAME = 'indigram-v3.1';
+// IndoGram Service Worker
+const CACHE_NAME = 'indogram-v3.1';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

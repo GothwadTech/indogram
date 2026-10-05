@@ -18,13 +18,13 @@ export default function HelpFaqScreen() {
   const faqs: FAQItem[] = [
     {
       category: 'general',
-      question: 'What is IndiGram?',
-      answer: 'IndiGram is a ultra-modern full-featured messaging app designed with a sleek mobile interface inspired by WhatsApp and Instagram. It supports secure real-time messaging, audio/video calls, horizontal stories, group chats, hidden conversations, offline state capabilities, and custom settings.'
+      question: 'What is IndoGram?',
+      answer: 'IndoGram is a ultra-modern full-featured messaging app designed with a sleek mobile interface inspired by WhatsApp and Instagram. It supports secure real-time messaging, audio/video calls, horizontal stories, group chats, hidden conversations, offline state capabilities, and custom settings.'
     },
     {
       category: 'general',
-      question: 'Is IndiGram free to use?',
-      answer: 'Yes! IndiGram is fully free. Built on a highly cost-efficient serverless backend, IndiGram is architected to handle up to 50k users on a free-tier resource allocation, making it highly scalable and light-weight.'
+      question: 'Is IndoGram free to use?',
+      answer: 'Yes! IndoGram is fully free. Built on a highly cost-efficient serverless backend, IndoGram is architected to handle up to 50k users on a free-tier resource allocation, making it highly scalable and light-weight.'
     },
     {
       category: 'account',
@@ -53,7 +53,7 @@ export default function HelpFaqScreen() {
     },
     {
       category: 'safety',
-      question: 'Is IndiGram secure and encrypted?',
+      question: 'Is IndoGram secure and encrypted?',
       answer: 'Absolutely. All direct interactions, messaging operations, and personal assets are served over encrypted parameters. Our local and cloud systems are safeguarded to prevent unauthorized read or write operations.'
     }
   ];

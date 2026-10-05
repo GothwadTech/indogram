@@ -43,8 +43,8 @@ export default function ProfileSettingsContent() {
     { icon: Star, label: 'Favorites Feed', sub: 'Manage star list curation', onClick: () => navigate(authUser ? '/favorites' : '/login') },
     { icon: VolumeX, label: 'Muted Accounts', sub: 'Silenced chat channels', onClick: () => navigate(authUser ? '/muted-accounts' : '/login') },
     { icon: UserMinus, label: 'Blocked Accounts', sub: 'Banned chat list users', onClick: () => navigate(authUser ? '/blocked-accounts' : '/login') },
-    { icon: HelpCircle, label: 'IndiGram FAQ & Support', sub: 'Knowledgebase and system status', onClick: () => navigate('/help') },
-    { icon: InfoIcon, label: 'About App', sub: 'IndiGram V1.2.0 Stable Build', onClick: () => navigate('/app-info') },
+    { icon: HelpCircle, label: 'IndoGram FAQ & Support', sub: 'Knowledgebase and system status', onClick: () => navigate('/help') },
+    { icon: InfoIcon, label: 'About App', sub: 'IndoGram V1.2.0 Stable Build', onClick: () => navigate('/app-info') },
   ];
 
   const DEFAULT_LOGO = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
@@ -125,12 +125,12 @@ export default function ProfileSettingsContent() {
                     <Avatar 
                       url={profilePic} 
                       type="direct" 
-                      name={userData?.fullName || userData?.username || 'IndiGram User'} 
+                      name={userData?.fullName || userData?.username || 'IndoGram User'} 
                       isOnline={false} 
                     />
                     <div className="flex-1 min-w-0 flex flex-col justify-center">
                       <h3 className="text-[14.5px] truncate font-semibold text-[var(--text-primary)] group-hover:text-[var(--primary)] transition-colors">
-                        {userData?.fullName || 'IndiGram User'}
+                        {userData?.fullName || 'IndoGram User'}
                       </h3>
                       <p className="text-[13px] text-[var(--text-secondary)] opacity-75 mt-0.5 font-medium truncate">
                         @{userData?.username || 'username'}

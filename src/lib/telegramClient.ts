@@ -1,4 +1,4 @@
-// Client-side offline-first Supabase proxy for IndiGram
+// Client-side offline-first Supabase proxy for IndoGram
 // This file decouples the application from the external Supabase server
 // while maintaining 100% compatibility with the original component code.
 
@@ -366,7 +366,7 @@ class MockQueryBuilder {
             const match = idCond.value === myId ? myProfile : null;
             defaultData = match || {
               id: idCond.value,
-              email: `${idCond.value}@indigram.org`,
+              email: `${idCond.value}@indogram.org`,
               fcm_tokens: [],
               status: 'offline',
               is_online: false,

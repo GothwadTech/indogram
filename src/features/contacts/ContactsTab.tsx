@@ -204,13 +204,13 @@ export default function ContactsTab() {
         <Avatar 
           url={profile.photoURL} 
           type="direct" 
-          name={profile.fullName || profile.username || 'IndiGramUser'} 
+          name={profile.fullName || profile.username || 'IndoGramUser'} 
           isOnline={profile.isOnline}
         />
         
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           <h3 className="text-[14.5px] truncate font-semibold text-[var(--text-primary)] group-hover:text-[var(--primary)] transition-colors">
-            {profile.fullName || profile.username || 'IndiGram User'}
+            {profile.fullName || profile.username || 'IndoGram User'}
           </h3>
           <p className="text-[13px] text-[var(--text-secondary)] opacity-75 mt-0.5 font-medium">
             @{profile.username || 'username'}

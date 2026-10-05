@@ -129,7 +129,7 @@ export default function AppLockScreen() {
             <ShieldCheck size={14} className="text-[var(--text-primary)]" />
             <span className="text-[var(--text-primary)] text-[9px] font-black tracking-[0.2em] uppercase">Local Security</span>
           </div>
-          <span className="text-[var(--text-secondary)] text-[8px] uppercase tracking-tighter">IndiGram Inbuilt Protection</span>
+          <span className="text-[var(--text-secondary)] text-[8px] uppercase tracking-tighter">IndoGram Inbuilt Protection</span>
         </div>
       </div>
     </div>

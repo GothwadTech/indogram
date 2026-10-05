@@ -149,7 +149,7 @@ export default function DeveloperConsole({ isOpen, onClose }: DeveloperConsolePr
         </div>
       )}
 
-      {/* Main Console Box structured with IndiGram's native frame backgrounds */}
+      {/* Main Console Box structured with IndoGram's native frame backgrounds */}
       <div className="flex-1 bg-[var(--bg-main)] md:rounded-2xl border border-[var(--border-color)] shadow-2xl flex flex-col overflow-hidden max-w-5xl mx-auto w-full h-full relative">
         
         {/* Top Header Panel (Matches SettingHeader / TabHeader Design exactly) */}
@@ -213,7 +213,7 @@ export default function DeveloperConsole({ isOpen, onClose }: DeveloperConsolePr
           </SuspenseBoundary>
         </div>
 
-         {/* Bottom Tab Bar (Styled like IndiGram app BottomTabs with motion scales) */}
+         {/* Bottom Tab Bar (Styled like IndoGram app BottomTabs with motion scales) */}
         <div className="w-full bg-[var(--header-bg)] px-2 min-h-[64px] pb-safe flex justify-around items-center z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] shrink-0 border-t border-[var(--border-color)] rounded-t-2xl select-none">
           {devTabsList.map((item) => {
             const Icon = item.icon;

@@ -143,7 +143,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 <span>Messages are end-to-end encrypted</span>
               </div>
               <p className="text-[9.5px] leading-relaxed text-amber-700/75 dark:text-amber-400/60 font-medium">
-                No one outside of this chat, not even IndiGram, can read or listen to them.
+                No one outside of this chat, not even IndoGram, can read or listen to them.
               </p>
             </div>
           );

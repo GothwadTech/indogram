@@ -172,7 +172,7 @@ export default function GlobalLockScreen({ onUnlock }: GlobalLockScreenProps) {
       <div className="p-12 flex flex-col items-center gap-2 opacity-30">
         <div className="flex items-center gap-2">
           <ShieldCheck size={16} className="text-[var(--text-primary)]" />
-          <span className="text-[var(--text-primary)] text-[10px] font-black tracking-[0.2em] uppercase">IndiGram Security</span>
+          <span className="text-[var(--text-primary)] text-[10px] font-black tracking-[0.2em] uppercase">IndoGram Security</span>
         </div>
         <span className="text-[var(--text-secondary)] text-[8px] uppercase tracking-widest">End-to-End Local Protection</span>
       </div>

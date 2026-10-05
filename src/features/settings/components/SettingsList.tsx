@@ -36,8 +36,8 @@ export default function SettingsList({ showHeader = false }: SettingsListProps) 
     { icon: Star, label: 'Favorites Feed', sub: 'Manage star list curation', onClick: () => navigate('/favorites') },
     { icon: VolumeX, label: 'Muted Accounts', sub: 'Silenced chat channels', onClick: () => navigate('/muted-accounts') },
     { icon: UserMinus, label: 'Blocked Accounts', sub: 'Banned chat list users', onClick: () => navigate('/blocked-accounts') },
-    { icon: HelpCircle, label: 'IndiGram FAQ & Support', sub: 'Knowledgebase and system status', onClick: () => navigate('/help') },
-    { icon: InfoIcon, label: 'About App', sub: 'IndiGram V1.2.0 Stable Build', onClick: () => navigate('/app-info') },
+    { icon: HelpCircle, label: 'IndoGram FAQ & Support', sub: 'Knowledgebase and system status', onClick: () => navigate('/help') },
+    { icon: InfoIcon, label: 'About App', sub: 'IndoGram V1.2.0 Stable Build', onClick: () => navigate('/app-info') },
   ];
 
   const filteredItems = settingsItems.filter(item => 

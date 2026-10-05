@@ -1,6 +1,6 @@
 export const APP_CONFIG = {
-  NAME: "IndiGram",
+  NAME: "IndoGram",
   LOGO_URL: "/assets/favicon.png",
-  DEVELOPER: "IndiGram Team",
+  DEVELOPER: "IndoGram Team",
   VERSION: "1.0.0",
 };

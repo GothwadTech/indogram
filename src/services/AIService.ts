@@ -1,7 +1,7 @@
 import { storage } from "./StorageService.ts";
 
-const AI_STORAGE_KEY = 'indigram_ai_messages';
-const AI_MODEL_KEY = 'indigram_ai_model';
+const AI_STORAGE_KEY = 'indogram_ai_messages';
+const AI_MODEL_KEY = 'indogram_ai_model';
 
 export type AIModelType = 'indo-ai' | 'indo-ai-pro';
 
@@ -74,7 +74,7 @@ class AIService {
       // Fetch existing conversation history (limit to last 10 messages for memory context)
       const history = this.getMessages().slice(-10);
       
-      const systemInstruction = `You are ${this.currentModel === 'indo-ai-pro' ? 'Indi AI Pro' : 'Indi AI'}, a helpful and friendly assistant for IndiGram. Keep your responses concise, professional, elegant, and useful. IndiGram features premium real-time chatting, HD Reels, private codes for hidden chats, and scalable database performance. Avoid styling mentions of gradient colors. Under Indi Group India.${extraContext ? '\n' + extraContext : ''}`;
+      const systemInstruction = `You are ${this.currentModel === 'indo-ai-pro' ? 'Indi AI Pro' : 'Indi AI'}, a helpful and friendly assistant for IndoGram. Keep your responses concise, professional, elegant, and useful. IndoGram features premium real-time chatting, HD Reels, private codes for hidden chats, and scalable database performance. Avoid styling mentions of gradient colors. Under Indi Group India.${extraContext ? '\n' + extraContext : ''}`;
 
       const payloadMessages = [
         {

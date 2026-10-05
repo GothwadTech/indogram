@@ -236,7 +236,7 @@ export default function UserProfileScreen() {
     );
   }
 
-  const displayName = chatSettings?.nickname || user?.fullName || 'IndiGram User';
+  const displayName = chatSettings?.nickname || user?.fullName || 'IndoGram User';
   const displayPhoto = user?.hidePhoto ? DEFAULT_LOGO : (chatSettings?.customPhotoUrl || user?.photoURL || DEFAULT_LOGO);
 
   return (
@@ -400,7 +400,7 @@ export default function UserProfileScreen() {
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-[var(--text-primary)]">Contact Stats</h4>
-                  <p className="text-[10px] text-[var(--text-secondary)]">Total mutual contacts on IndiGram</p>
+                  <p className="text-[10px] text-[var(--text-secondary)]">Total mutual contacts on IndoGram</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">

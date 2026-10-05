@@ -4,9 +4,9 @@ import SettingHeader from '../../components/layout/SettingHeader.tsx';
 
 export default function TermsAndConditionsScreen() {
   const officialContacts = [
-    { label: 'IndiGram Team Support', email: 'support@gothwadtechnologies.com' },
+    { label: 'IndoGram Team Support', email: 'support@gothwadtechnologies.com' },
     { label: 'General Inbox', email: 'support@gothwadtechnologies.com' },
-    { label: 'IndiGram Admin Pawandev', email: 'pawangothwad@gmail.com' }
+    { label: 'IndoGram Admin Pawandev', email: 'pawangothwad@gmail.com' }
   ];
 
   return (
@@ -19,12 +19,12 @@ export default function TermsAndConditionsScreen() {
           <div className="w-12 h-14 bg-indigo-500/10 text-indigo-500 flex items-center justify-center rounded-2xl mx-auto mb-3">
             <FileText size={26} />
           </div>
-          <h2 className="text-base font-extrabold text-[var(--text-primary)]">IndiGram Terms & Conditions</h2>
+          <h2 className="text-base font-extrabold text-[var(--text-primary)]">IndoGram Terms & Conditions</h2>
           <p className="text-zinc-400 text-[10px] font-semibold uppercase tracking-wider mt-1.5 font-mono">
             Effective Date: May 2026
           </p>
           <p className="text-[11px] text-[var(--text-secondary)] mt-2 leading-relaxed max-w-[280px] mx-auto">
-            Please parse our terms carefully before registering on the IndiGram real-time messaging client app.
+            Please parse our terms carefully before registering on the IndoGram real-time messaging client app.
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function TermsAndConditionsScreen() {
               <span>1. Intellectual Agreement</span>
             </h3>
             <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-              By setting up an active account on IndiGram, you represent that you hold standard legitimate rights to access the layout resources. All original logos, specific fonts, styles, and configurations belong strictly to the IndiGram Team and authorized creators.
+              By setting up an active account on IndoGram, you represent that you hold standard legitimate rights to access the layout resources. All original logos, specific fonts, styles, and configurations belong strictly to the IndoGram Team and authorized creators.
             </p>
           </section>
 
@@ -62,7 +62,7 @@ export default function TermsAndConditionsScreen() {
               <span>3. Service Limitations</span>
             </h3>
             <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-              IndiGram provides client applications and server syncing as-is. Under the scalable free backend structure we deploy, we perform standard platform updates, periodic cache cleanups, and maintenance windows, which may cause short transient offline states.
+              IndoGram provides client applications and server syncing as-is. Under the scalable free backend structure we deploy, we perform standard platform updates, periodic cache cleanups, and maintenance windows, which may cause short transient offline states.
             </p>
           </section>
 
@@ -79,7 +79,7 @@ export default function TermsAndConditionsScreen() {
           <section className="bg-[var(--bg-card)] border border-[var(--border-color)]/30 rounded-2xl p-5 space-y-3">
             <h3 className="text-xs font-black text-[var(--text-primary)] uppercase tracking-wider font-mono flex items-center gap-1.5">
               <Mail size={13} className="text-indigo-500" />
-              <span>5. IndiGram Legal Representatives</span>
+              <span>5. IndoGram Legal Representatives</span>
             </h3>
             <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
               If you have suggestions, dispute resolutions, copyright reporting, or specific questions about registration agreements, mail us at:
@@ -97,7 +97,7 @@ export default function TermsAndConditionsScreen() {
 
         {/* Closing trust banner */}
         <div className="mt-8 text-center opacity-30 select-none pb-6">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-primary)]">IndiGram Legal Operations</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-primary)]">IndoGram Legal Operations</span>
         </div>
       </div>
     </div>
