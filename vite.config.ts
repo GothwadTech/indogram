@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
         'node:util': path.resolve(__dirname, 'src/lib/util-polyfill.ts'),
         events: 'events',
         'node:events': 'events',
+        os: path.resolve(__dirname, 'src/lib/os-polyfill.ts'),
+        'node:os': path.resolve(__dirname, 'src/lib/os-polyfill.ts'),
         'ts-custom-error': path.resolve(__dirname, 'src/lib/custom-error-polyfill.ts'),
       },
       dedupe: ['react', 'react-dom'],

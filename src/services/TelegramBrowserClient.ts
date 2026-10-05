@@ -97,6 +97,19 @@ class TelegramBrowserClientImpl {
     };
   }
 
+  private getClientParams() {
+    const isMobile = typeof navigator !== 'undefined' && /Mobi|Android|iPhone/i.test(navigator.userAgent);
+    return {
+      connectionRetries: 5,
+      useWSS: true,
+      deviceModel: isMobile ? 'Mobile Web' : 'Desktop Web',
+      systemVersion: '1.0.0',
+      appVersion: 'IndoGram 1.0.0',
+      langCode: 'en',
+      systemLangCode: 'en',
+    };
+  }
+
   public getSessionString(): string {
     return storage.getItem('grix_tg_string_session') || '';
   }
@@ -124,10 +137,7 @@ class TelegramBrowserClientImpl {
     this.isConnecting = true;
     try {
       const { apiId, apiHash } = this.getCredentials();
-      const client = new TelegramClient(new StringSession(sessionStr), apiId, apiHash, {
-        connectionRetries: 5,
-        useWSS: true,
-      });
+      const client = new TelegramClient(new StringSession(sessionStr), apiId, apiHash, this.getClientParams());
 
       (client as any)._loopStarted = true;
       await client.connect();
@@ -152,10 +162,7 @@ class TelegramBrowserClientImpl {
       }
 
       console.log(`[TelegramBrowserClient] Direct WSS connect to Telegram for: ${phone}...`);
-      const client = new TelegramClient(new StringSession(''), apiId, apiHash, {
-        connectionRetries: 5,
-        useWSS: true,
-      });
+      const client = new TelegramClient(new StringSession(''), apiId, apiHash, this.getClientParams());
 
       (client as any)._loopStarted = true;
       await client.connect();
@@ -193,10 +200,7 @@ class TelegramBrowserClientImpl {
       const { apiId, apiHash } = this.getCredentials();
 
       if (!client || !client.connected) {
-        client = new TelegramClient(new StringSession(''), apiId, apiHash, {
-          connectionRetries: 5,
-          useWSS: true,
-        });
+        client = new TelegramClient(new StringSession(''), apiId, apiHash, this.getClientParams());
         (client as any)._loopStarted = true;
         await client.connect();
       }

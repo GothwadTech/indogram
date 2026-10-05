@@ -106,9 +106,15 @@ class TelegramConnectionServiceImpl {
           this.directClient = null;
         }
 
+        const isMobile = typeof navigator !== 'undefined' && /Mobi|Android|iPhone/i.test(navigator.userAgent);
         this.directClient = new TelegramClient(new StringSession(''), apiIdNum, apiHash, {
           connectionRetries: 5,
           useWSS: true,
+          deviceModel: isMobile ? 'Mobile Web' : 'Desktop Web',
+          systemVersion: '1.0.0',
+          appVersion: 'IndoGram 1.0.0',
+          langCode: 'en',
+          systemLangCode: 'en',
         });
 
         (this.directClient as any)._loopStarted = true;
