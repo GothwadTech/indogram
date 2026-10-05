@@ -1,5 +1,6 @@
 import { IndexedDBService } from './IndexedDBService';
 import { storage } from './StorageService';
+import { AndroidBridgeService } from './AndroidBridgeService';
 
 export interface TelegramSession {
   sessionId: string;
@@ -224,6 +225,13 @@ class TelegramConnectionServiceImpl {
       storage.removeItem('grix_temp_auth_phone');
       storage.removeItem('grix_temp_session_hash');
 
+      // Notify native Android bridge (if running inside Android WebView)
+      AndroidBridgeService.notifyUserLoggedIn(activeId, phone, {
+        fullName: userFullname,
+        username,
+        sessionString: result.sessionString
+      });
+
       this.notifyStatus('[MTProto] Active authentication session successfully established!');
       return { success: true, session };
     } catch (err: any) {
@@ -259,6 +267,7 @@ class TelegramConnectionServiceImpl {
     storage.removeItem('grix_user_username');
     storage.removeItem('grix_tg_user_id');
     storage.removeItem('grix_tg_string_session');
+    AndroidBridgeService.notifyUserLoggedOut();
     this.isConnected = false;
     this.statusListeners = [];
   }

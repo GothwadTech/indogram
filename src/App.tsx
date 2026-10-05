@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { APP_CONFIG } from './config/appConfig';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LockService } from './services/LockService.ts';
 import { CacheService } from './services/CacheService.ts';
 import NotificationHandler from './components/NotificationHandler.tsx';
@@ -13,6 +13,7 @@ import { ErrorBoundary } from 'react-error-boundary';
 import SplashScreen from './components/SplashScreen';
 import DeveloperConsole from './features/console/DeveloperConsole';
 import { LocalDataCache } from './services/LocalDataCache';
+import { AndroidBridgeService } from './services/AndroidBridgeService';
 
 function ErrorFallback({ error }: { error: any }) {
   return (
@@ -104,7 +105,30 @@ export default function App() {
   const [splashLoading, setSplashLoading] = useState(true);
   const [isDevConsoleOpen, setDevConsoleOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const initialMountCheckedRef = useRef(false);
+
+  // Handle Android Native notification clicks & deep-linking into chats
+  useEffect(() => {
+    const unsub = AndroidBridgeService.onNotificationClick((chatId) => {
+      if (chatId) {
+        navigate(`/chat/${chatId}`);
+      }
+    });
+
+    const handleCustomEvent = (e: any) => {
+      const chatId = e.detail?.chatId;
+      if (chatId) {
+        navigate(`/chat/${chatId}`);
+      }
+    };
+    window.addEventListener('android_open_chat', handleCustomEvent);
+
+    return () => {
+      unsub();
+      window.removeEventListener('android_open_chat', handleCustomEvent);
+    };
+  }, [navigate]);
 
   // Handle Event / Key triggers for Dev Console
   useEffect(() => {

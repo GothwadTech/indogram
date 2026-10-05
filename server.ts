@@ -400,6 +400,31 @@ async function getTelegramClient(sessionTokenOrString: string): Promise<Telegram
   return client;
 }
 
+// Telegram MTProto Device Push Registration (FCM/APNS)
+app.post("/api/telegram/register-device", async (req, res) => {
+  try {
+    const { sessionString, token, tokenType = 2 } = req.body;
+    if (!sessionString || !token) {
+      return res.status(400).json({ success: false, error: "Missing session or token" });
+    }
+    const client = await getTelegramClient(sessionString);
+    await client.invoke(
+      new Api.account.RegisterDevice({
+        tokenType: Number(tokenType), // 2 = Google FCM, 1 = APNS, 10 = WebPush
+        token: String(token),
+        appSandbox: false,
+        secret: Buffer.alloc(0),
+        otherUids: [],
+      })
+    );
+    console.log(`[MTProto Push] Registered device token with Telegram: ${String(token).substring(0, 12)}...`);
+    return res.json({ success: true, message: "Device successfully registered for push notifications." });
+  } catch (err: any) {
+    console.warn("[MTProto Push] Device registration error:", err.message);
+    return res.json({ success: false, error: err.message });
+  }
+});
+
 // Helper to identify if a peer ID is a mock/local-only target and shouldn't call GramJS
 function isMockPeer(peerId: any): boolean {
   if (!peerId) return true;
@@ -1033,10 +1058,10 @@ app.get("/sitemap.xml", (req, res) => {
   res.setHeader("Content-Type", "application/xml");
   res.send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://indogram.gothwad.workers.dev/</loc><priority>1.0</priority><changefreq>daily</changefreq></url>
-  <url><loc>https://indogram.gothwad.workers.dev/tools</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://indogram.gothwad.workers.dev/chats</loc><priority>0.9</priority><changefreq>always</changefreq></url>
-  <url><loc>https://indogram.gothwad.workers.dev/reels</loc><priority>0.8</priority><changefreq>always</changefreq></url>
+  <url><loc>https://indogram.gothwadtech.com/</loc><priority>1.0</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://indogram.gothwadtech.com/tools</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://indogram.gothwadtech.com/chats</loc><priority>0.9</priority><changefreq>always</changefreq></url>
+  <url><loc>https://indogram.gothwadtech.com/reels</loc><priority>0.8</priority><changefreq>always</changefreq></url>
 </urlset>`);
 });
 

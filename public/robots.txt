@@ -5,4 +5,4 @@ Disallow: /verify-email
 Disallow: /setup-lock
 Disallow: /verify-lock
 
-Sitemap: https://grixchat.gothwad.workers.dev/sitemap.xml
+Sitemap: https://indogram.gothwadtech.com/sitemap.xml
