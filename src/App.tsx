@@ -109,6 +109,22 @@ export default function App() {
 
   // Handle Android Native notification clicks & deep-linking into chats
   useEffect(() => {
+    // Define window.onAndroidNotificationClick = function(chatId) { ... } to open the target chat when an Android notification is clicked
+    window.onAndroidNotificationClick = function(chatId: string) {
+      console.log('[AndroidBridge] onAndroidNotificationClick triggered for:', chatId);
+      if (chatId) {
+        navigate(`/chat/${chatId}`);
+      }
+    };
+
+    // Define window.setDeviceFCMToken = function(token) { ... } to save the device FCM token to our database
+    window.setDeviceFCMToken = function(token: string) {
+      console.log('[AndroidBridge] setDeviceFCMToken triggered for:', token ? `${token.substring(0, 10)}...` : 'empty');
+      if (token) {
+        AndroidBridgeService.saveDeviceFCMToken(token);
+      }
+    };
+
     const unsub = AndroidBridgeService.onNotificationClick((chatId) => {
       if (chatId) {
         navigate(`/chat/${chatId}`);

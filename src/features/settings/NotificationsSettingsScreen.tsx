@@ -92,41 +92,21 @@ export default function NotificationsSettingsScreen() {
   };
 
   const sendTestNotification = async () => {
-    if (!userData?.fcmTokens?.length) {
-      alert("No FCM tokens found. Ensure notifications are allowed.");
-      return;
-    }
-
     setIsSendingTest(true);
     try {
-      const response = await fetch('/api/send-notification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tokens: userData.fcmTokens,
-          title: "Test Notification",
-          body: "Hello! This is a test notification from IndoGram 🚀",
-          data: { type: 'test' }
-        })
-      });
-
-      const responseText = await response.text();
-      let data: any = null;
-      try {
-        data = responseText ? JSON.parse(responseText) : null;
-      } catch (parseErr) {
-        console.warn(`FCM Settings: Non-JSON response received. Status: ${response.status}. Body: ${responseText}`);
-        throw new Error(`Unexpected server response format: ${responseText.substring(0, 100) || '(empty)'}`);
+      if (typeof window !== 'undefined' && 'Notification' in window) {
+        if (Notification.permission === 'granted') {
+          new Notification("Test Notification", {
+            body: "Hello! This is a test notification from IndoGram 🚀",
+            icon: '/assets/icon-192.png'
+          });
+        } else {
+          await Notification.requestPermission();
+        }
       }
-
-      if (data && data.success) {
-        alert("Test notification dispatched instantly! Check device system tray.");
-      } else {
-        throw new Error((data && data.error) || "Failed to send test notification");
-      }
+      setIsSendingTest(false);
     } catch (e: any) {
       console.error(e);
-      alert(`Error dispatching alert: ${e.message}`);
     } finally {
       setIsSendingTest(false);
     }

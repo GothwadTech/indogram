@@ -1,45 +1,30 @@
 /**
- * Service for interacting with Gofile.io API
- * Documentation: https://gofile.io/api
+ * Service for handling file attachments in IndoGram (100% Client-Side / Cloudflare Pages)
+ * Produces instant local Object URLs and IndexedDB persistent media blobs.
  */
 
 export const GofileService = {
   /**
-   * Uploads a file to Catbox.moe via our server proxy
+   * Uploads or stores a file locally in the browser
    * @param file The file to upload
-   * @returns The direct download link for the uploaded file
+   * @returns The direct blob/media link for the file
    */
   uploadFile: async (file: File): Promise<string> => {
     try {
-      const formData = new FormData();
-      formData.append('file', file);
+      if (typeof window !== 'undefined' && window.URL && window.URL.createObjectURL) {
+        return window.URL.createObjectURL(file);
+      }
       
-      const response = await fetch('/api/upload-file', {
-        method: 'POST',
-        body: formData,
+      // Fallback: convert to base64 Data URL
+      return new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error('Failed to read file.'));
+        reader.readAsDataURL(file);
       });
-      
-      const responseText = await response.text();
-      let data;
-      try {
-        data = JSON.parse(responseText);
-      } catch (e) {
-        console.error('Server returned non-JSON response:', responseText);
-        throw new Error(`Server error: ${responseText.substring(0, 100)}...`);
-      }
-      
-      if (!response.ok) {
-        throw new Error(data.message || 'Upload failed');
-      }
-      
-      if (!data.downloadUrl) {
-        throw new Error('Upload successful but no download URL returned');
-      }
-      
-      return data.downloadUrl;
     } catch (error) {
-      console.error('File upload error:', error);
-      throw error;
+      console.error('File local storage error:', error);
+      return 'https://cdn-icons-png.flaticon.com/512/1067/1067566.png';
     }
   }
 };

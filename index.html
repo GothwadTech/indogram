@@ -128,6 +128,80 @@
       }
     </script>
     
+    <!-- Global Browser Environment Polyfills for Cloudflare Pages & MTProto -->
+    <script>
+      window.global = window;
+      window.process = window.process || { env: {}, browser: true, version: '' };
+      var customInspectSymbol = Symbol.for('nodejs.util.inspect.custom');
+      var inspectStub = function(obj) {
+        if (obj === null) return 'null';
+        if (obj === undefined) return 'undefined';
+        if (typeof obj === 'string') return '"' + obj + '"';
+        try { return typeof obj === 'object' ? JSON.stringify(obj, null, 2) : String(obj); } catch (_) { return String(obj); }
+      };
+      inspectStub.custom = customInspectSymbol;
+      window.util = window.util || {
+        inspect: inspectStub,
+        custom: customInspectSymbol,
+        promisify: function(fn) { return function() { var args = Array.prototype.slice.call(arguments); return new Promise(function(resolve, reject) { fn.apply(null, args.concat([function(err, res) { return err ? reject(err) : resolve(res); }])); }); }; },
+        inherits: function(ctor, superCtor) { if (superCtor) { ctor.super_ = superCtor; Object.setPrototypeOf(ctor.prototype, superCtor.prototype); } },
+        types: {},
+        format: function() { return Array.prototype.slice.call(arguments).join(' '); },
+      };
+
+      // Global Buffer Shim immediately available before any modules execute
+      if (typeof window.Buffer === 'undefined') {
+        var BufferShim = function(arg, encodingOrOffset, length) {
+          if (typeof arg === 'number') return new Uint8Array(arg);
+          return BufferShim.from(arg, encodingOrOffset, length);
+        };
+        BufferShim.isBuffer = function(b) {
+          return b instanceof Uint8Array || (b && b._isBuffer);
+        };
+        BufferShim.from = function(data, encoding) {
+          if (data instanceof Uint8Array) return data;
+          if (data instanceof ArrayBuffer) return new Uint8Array(data);
+          if (Array.isArray(data)) return new Uint8Array(data);
+          if (typeof data === 'string') {
+            if (encoding === 'hex') {
+              var match = data.match(/.{1,2}/g) || [];
+              return new Uint8Array(match.map(function(byte) { return parseInt(byte, 16); }));
+            }
+            if (encoding === 'base64') {
+              var bin = atob(data);
+              var u8 = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+              return u8;
+            }
+            return new TextEncoder().encode(data);
+          }
+          return new Uint8Array(0);
+        };
+        BufferShim.alloc = function(size, fill) {
+          var u8 = new Uint8Array(size);
+          if (fill !== undefined) u8.fill(fill);
+          return u8;
+        };
+        BufferShim.allocUnsafe = function(size) {
+          return new Uint8Array(size);
+        };
+        BufferShim.concat = function(list, totalLength) {
+          if (!totalLength) {
+            totalLength = list.reduce(function(acc, b) { return acc + b.length; }, 0);
+          }
+          var out = new Uint8Array(totalLength);
+          var pos = 0;
+          for (var j = 0; j < list.length; j++) {
+            out.set(list[j], pos);
+            pos += list[j].length;
+          }
+          return out;
+        };
+        window.Buffer = BufferShim;
+        globalThis.Buffer = BufferShim;
+      }
+    </script>
+
     <script>
       // Register Service Worker for PWA
       if ('serviceWorker' in navigator) {
@@ -145,6 +219,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <script type="module" src="/src/polyfills.ts"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

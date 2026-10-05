@@ -59,33 +59,20 @@ export const pushNotificationService = {
       }
 
       const bodyText = messageText || (mediaType ? `Sent a ${mediaType}` : 'Sent an attachment');
+      const title = senderName || "New Chat Alert";
 
-      // 3. Dispatch bulk send request through our proxy API
-      console.log(`FCM: Dispatching push dispatch for conversation ${conversationId} to ${allTokens.length} tokens.`);
-      const response = await fetch('/api/send-notification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tokens: allTokens,
-          title: senderName || "New Chat Alert",
-          body: bodyText,
-          data: {
-            click_action: `/chats/${conversationId}`,
-            conversationId,
-            senderId
-          }
-        })
-      });
-
-      const responseText = await response.text();
-      let resData: any = null;
-      try {
-        resData = responseText ? JSON.parse(responseText) : null;
-      } catch (parseErr) {
-        console.warn(`FCM: Received non-JSON response from server. Status: ${response.status}. Response body: ${responseText.substring(0, 500)}`);
-        throw new Error(`Failed to parse FCM server response: ${responseText.substring(0, 150) || '(empty)'}`);
+      // 3. Dispatch client notification (Web Notifications API / AndroidBridge)
+      console.log(`[Push Notification] Dispatching alert: ${title} - ${bodyText}`);
+      if (typeof window !== 'undefined') {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(title, {
+              body: bodyText,
+              icon: '/assets/icon-192.png',
+            });
+          } catch (_) {}
+        }
       }
-      console.log('FCM: Push notification service response:', resData);
     } catch (err) {
       console.warn('FCM: pushNotificationService exception encountered:', err);
     }

@@ -21,6 +21,7 @@ import { CommonSearchBar } from '../../../components/common/CommonSearchBar';
 import Avatar from '../../../components/common/Avatar';
 import { truncateToChars } from '../../profile/utils/bioHelper';
 import { MultiAccountService, StoredAccount } from '../../../services/MultiAccountService';
+import AndroidAppSettingsCard from './AndroidAppSettingsCard';
 
 export default function ProfileSettingsContent() {
   const { user: authUser, userData } = useAuth();
@@ -65,6 +66,9 @@ export default function ProfileSettingsContent() {
           onChange={setSearchQuery}
           onClear={() => setSearchQuery('')}
         />
+
+        {/* Dedicated Android App Settings & Updates (only displays inside official Android app) */}
+        {searchQuery === '' && <AndroidAppSettingsCard />}
 
         {/* Settings options list */}
         <div className="flex flex-col mt-1 bg-[var(--bg-card)]">

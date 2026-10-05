@@ -75,6 +75,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         profileData.fullName || '',
         profileData.photoURL || ''
       ).catch(console.error);
+
+      // Requirement: On successful user login: window.AndroidBridge.onUserLoggedIn(userId, phone, JSON.stringify(userData))
+      if (typeof window !== 'undefined' && typeof window.AndroidBridge !== 'undefined' && typeof window.AndroidBridge.onUserLoggedIn === 'function') {
+        try {
+          const phone = (profileData.settings as any)?.phone || profileData.email || '';
+          window.AndroidBridge.onUserLoggedIn(currentUserId, phone, JSON.stringify(profileData));
+        } catch (e) {
+          console.warn('[AndroidBridge] onUserLoggedIn error:', e);
+        }
+      }
     }
   };
 
@@ -115,6 +125,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         
         if (event === 'SIGNED_OUT') {
+          // Requirement: On user logout: window.AndroidBridge.onUserLoggedOut()
+          if (typeof window !== 'undefined' && typeof window.AndroidBridge !== 'undefined' && typeof window.AndroidBridge.onUserLoggedOut === 'function') {
+            try {
+              window.AndroidBridge.onUserLoggedOut();
+            } catch (e) {
+              console.warn('[AndroidBridge] onUserLoggedOut error:', e);
+            }
+          }
+
           const currentUserId = userRef.current?.id;
           if (currentUserId) {
             userProfileService.throttledSetStatus(currentUserId, false, true).catch(() => {});

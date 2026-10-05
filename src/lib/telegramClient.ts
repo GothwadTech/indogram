@@ -3,6 +3,7 @@
 // while maintaining 100% compatibility with the original component code.
 
 import { LocalDataCache } from '../services/LocalDataCache';
+import { TelegramBrowserClient } from '../services/TelegramBrowserClient';
 
 // Helper to check if localStorage is available
 const isLocalStorageAvailable = () => {
@@ -144,18 +145,13 @@ class MockQueryBuilder {
 
     try {
       if (sessionString) {
-        // Authenticated with real Telegram! Let's fetch real live data!
+        // Authenticated with real Telegram! Direct browser MTProto via WebSockets!
         if (this.tableName === 'follows') {
-          const res = await fetch('/api/telegram/get-contacts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionString })
-          });
-          const result = await res.json();
-          if (result.success && result.contacts) {
+          const contacts = await TelegramBrowserClient.getContacts();
+          if (contacts && contacts.length > 0) {
             const myId = getCurrentUserId();
             const followRows: any[] = [];
-            result.contacts.forEach((contact: any) => {
+            contacts.forEach((contact: any) => {
               followRows.push({
                 follower_id: myId,
                 following_id: contact.id
@@ -168,37 +164,29 @@ class MockQueryBuilder {
             defaultData = followRows;
           }
         } else if (this.tableName === 'conversations') {
-          const res = await fetch('/api/telegram/get-dialogs', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionString })
-          });
-          const result = await res.json();
-          if (result.success && result.conversations) {
-            defaultData = result.conversations;
-            
+          const convs = await TelegramBrowserClient.getDialogs();
+          if (convs && convs.length > 0) {
+            defaultData = convs;
+            const myId = getCurrentUserId();
+            LocalDataCache.saveConversations(myId, convs);
+
             // Apply filtering if targeting a specific chat / user conversion ID
             const idCond = this.eqConditions.find(c => c.column === 'id');
             if (idCond) {
               const matched = defaultData.find((c: any) => c.id === idCond.value || c.otherUserId === idCond.value);
               defaultData = matched ? (this.isSingleQuery ? matched : [matched]) : (this.isSingleQuery ? null : []);
             }
-          } else if (result.error) {
-            console.warn('[MTProto Dialogs Error]', result.error);
           }
         } else if (this.tableName === 'messages') {
           if (this.insertData) {
             const peerId = this.insertData.conversation_id || this.insertData.chat_id;
             const text = this.insertData.text || this.insertData.message || "";
-            if (peerId && text) {
-              const res = await fetch('/api/telegram/send-message', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionString, peerId, message: text })
-              });
-              const result = await res.json();
-              if (result.success && result.message) {
-                defaultData = [result.message];
+            if (peerId) {
+              const sentMsg = await TelegramBrowserClient.sendMessage(peerId, text);
+              if (sentMsg) {
+                defaultData = [sentMsg];
+                const cached = LocalDataCache.getMessages(peerId) || [];
+                LocalDataCache.saveMessages(peerId, [...cached, sentMsg]);
               }
             }
           } else if (this.updateData) {
@@ -209,15 +197,8 @@ class MockQueryBuilder {
             const newText = this.updateData.text || this.updateData.message || "";
             
             if (peerId && messageId && newText) {
-              const res = await fetch('/api/telegram/edit-message', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionString, peerId, messageId, text: newText })
-              });
-              const result = await res.json();
-              if (result.success) {
-                defaultData = [{ id: messageId, text: newText }];
-              }
+              await TelegramBrowserClient.editMessage(peerId, messageId, newText);
+              defaultData = [{ id: messageId, text: newText }];
             }
           } else if (this.isDelete) {
             const idCond = this.eqConditions.find(c => c.column === 'id');
@@ -226,43 +207,27 @@ class MockQueryBuilder {
             const peerId = convIdCond ? convIdCond.value : null;
             
             if (peerId && messageId) {
-              const res = await fetch('/api/telegram/delete-message', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionString, peerId, messageId })
-              });
-              const result = await res.json();
-              if (result.success) {
-                defaultData = [];
-              }
+              await TelegramBrowserClient.deleteMessage(peerId, messageId);
+              defaultData = [];
             }
           } else {
             const convIdCond = this.eqConditions.find(c => c.column === 'conversation_id' || c.column === 'chat_id');
             if (convIdCond) {
               const peerId = convIdCond.value;
-              const res = await fetch('/api/telegram/get-messages', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionString, peerId })
-              });
-              const result = await res.json();
-              if (result.success && result.messages) {
-                defaultData = result.messages;
+              const msgs = await TelegramBrowserClient.getMessages(peerId);
+              if (msgs && msgs.length > 0) {
+                defaultData = msgs;
+                LocalDataCache.saveMessages(peerId, msgs);
               }
             }
           }
         } else if (this.tableName === 'users' || this.tableName === 'profiles') {
           const inCond = this.inConditions.find(c => c.column === 'id');
           if (inCond) {
-            const res = await fetch('/api/telegram/get-contacts', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ sessionString })
-            });
-            const result = await res.json();
-            if (result.success && result.contacts) {
+            const contacts = await TelegramBrowserClient.getContacts();
+            if (contacts && contacts.length > 0) {
               const targetIds = new Set(inCond.values.map(String));
-              defaultData = result.contacts
+              defaultData = contacts
                 .filter((c: any) => targetIds.has(String(c.id)))
                 .map((c: any) => ({
                   id: c.id,
@@ -287,14 +252,9 @@ class MockQueryBuilder {
                 is_online: true
               };
             } else if (this.searchFilter) {
-              const res = await fetch('/api/telegram/search-global', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionString, query: this.searchFilter })
-              });
-              const result = await res.json();
-              if (result.success && result.users) {
-                defaultData = result.users;
+              const searchResults = await TelegramBrowserClient.searchGlobal(this.searchFilter);
+              if (searchResults && searchResults.length > 0) {
+                defaultData = searchResults;
               }
             } else if (idCond) {
               const myId = getCurrentUserId();
@@ -320,14 +280,9 @@ class MockQueryBuilder {
               }
             }
           } else if (this.searchFilter) {
-            const res = await fetch('/api/telegram/search-global', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ sessionString, query: this.searchFilter })
-            });
-            const result = await res.json();
-            if (result.success && result.users) {
-              defaultData = result.users;
+            const searchResults = await TelegramBrowserClient.searchGlobal(this.searchFilter);
+            if (searchResults && searchResults.length > 0) {
+              defaultData = searchResults;
             }
           }
         }

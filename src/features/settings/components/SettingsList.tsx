@@ -16,6 +16,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../providers/AuthProvider';
 import { CommonSearchBar } from '../../../components/common/CommonSearchBar';
+import AndroidAppSettingsCard from './AndroidAppSettingsCard';
 
 interface SettingsListProps {
   showHeader?: boolean;
@@ -54,6 +55,9 @@ export default function SettingsList({ showHeader = false }: SettingsListProps) 
         onChange={setSearchQuery}
         onClear={() => setSearchQuery('')}
       />
+
+      {/* Dedicated Android App Settings Card (Only renders inside Android app) */}
+      {searchQuery === '' && <AndroidAppSettingsCard />}
 
       {/* Main mapping layout with high-polished style requested by user */}
       <div className="flex flex-col mt-1 divide-y divide-[var(--border-color)]/5 bg-[var(--bg-card)]">

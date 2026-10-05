@@ -1,6 +1,7 @@
 import { supabase } from '../../../lib/telegramClient';
 import { LocalDataCache } from '../../../services/LocalDataCache';
 import { storage } from '../../../services/StorageService';
+import { TelegramBrowserClient } from '../../../services/TelegramBrowserClient';
 
 export interface CallRecord {
   id: string;
@@ -28,16 +29,15 @@ class CallSyncServiceImpl {
   }
 
   /**
-   * Save a set of call records explicitly to local cache.
+   * Save calls into local persistent cache
    */
   public saveCachedCalls(userId: string, calls: CallRecord[]): void {
-    if (!userId) return;
+    if (!userId || !calls) return;
     LocalDataCache.set(`gx_calls_history_${userId}`, calls);
   }
 
   /**
-   * Fetch call history from the Telegram service, with support for cursor/limit,
-   * map records nicely, and sync them back to local cache.
+   * Fetch calls history from Telegram browser MTProto directly without backend server.
    */
   public async fetchCallsHistory(
     userId: string,
@@ -48,43 +48,43 @@ class CallSyncServiceImpl {
     }
 
     try {
-      const sessionString = storage.getItem('grix_tg_string_session');
-      if (!sessionString) {
-        return { callList: [], hasMore: false };
-      }
-
-      const response = await fetch('/api/telegram/get-calls', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ sessionString, limit })
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      if (data.success && Array.isArray(data.callList)) {
-        this.saveCachedCalls(userId, data.callList);
-        return { callList: data.callList, hasMore: false };
+      const liveCalls = await TelegramBrowserClient.getCalls(limit);
+      if (liveCalls && liveCalls.length > 0) {
+        this.saveCachedCalls(userId, liveCalls);
+        return { callList: liveCalls, hasMore: false };
       }
 
       return { callList: this.getCachedCalls(userId), hasMore: false };
     } catch (err) {
-      console.error('[CallSyncService] Error fetching call logs:', err);
+      console.warn('[CallSyncService] Error fetching call logs from browser MTProto:', err);
       const cached = this.getCachedCalls(userId);
       return { callList: cached, hasMore: false };
     }
   }
 
   /**
-   * Set up a lightweight listener to listen to call changes
+   * Record a local call in the call log
    */
-  public subscribeToCalls(userId: string, onUpdate: () => void): () => void {
-    // No-op for direct MTProto client-side calling updates
-    return () => {};
+  public addCallRecord(userId: string, record: CallRecord): void {
+    if (!userId || !record) return;
+    const current = this.getCachedCalls(userId);
+    const updated = [record, ...current];
+    this.saveCachedCalls(userId, updated);
+  }
+
+  /**
+   * Subscribe to live call updates
+   */
+  public subscribeToCalls(userId: string, callback: () => void): () => void {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === `gx_calls_history_${userId}`) {
+        callback();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+    };
   }
 }
 

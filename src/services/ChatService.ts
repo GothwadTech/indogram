@@ -1,5 +1,7 @@
 import { LocalDataCache } from './LocalDataCache';
 import { storage } from './StorageService';
+import { TelegramBrowserClient } from './TelegramBrowserClient';
+import { aiService } from './AIService';
 
 const generateUUID = () => {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -44,30 +46,13 @@ export const chatService = {
     const sessionString = storage.getItem('grix_tg_string_session');
     if (sessionString && conversationId && conversationId !== 'indo_ai_bot' && conversationId !== 'grix_ai_bot') {
       try {
-        const res = await fetch('/api/telegram/send-message', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            sessionString, 
-            peerId: conversationId, 
-            message: content,
-            mediaUrl: mediaData?.url,
-            mediaType: mediaData?.type,
-            replyToMsgId: replyTo?.id
-          })
-        });
-        const result = await res.json();
-        if (result.success && result.message) {
-          newMessage.id = result.message.id || newMessage.id;
-          newMessage.created_at = result.message.created_at || newMessage.created_at;
-          newMessage.sender_id = result.message.sender_id || newMessage.sender_id;
-          if (result.message.media_url) {
-            newMessage.media_url = result.message.media_url;
-            newMessage.media_type = result.message.media_type;
-          }
+        const sent = await TelegramBrowserClient.sendMessage(conversationId, content, mediaData?.url, replyTo?.id);
+        if (sent) {
+          newMessage.id = sent.id || newMessage.id;
+          newMessage.created_at = sent.created_at || newMessage.created_at;
         }
       } catch (err) {
-        console.error('[MTProto SendMessage API Failure]:', err);
+        console.warn('[MTProto SendMessage Direct Failure]:', err);
       }
     }
 
@@ -83,13 +68,7 @@ export const chatService = {
       const activeBotId = conversationId;
       setTimeout(async () => {
         try {
-          const aiResponse = await fetch('/api/indo-ai', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: [{ role: 'user', content }] })
-          });
-          const aiJson = await aiResponse.json();
-          const replyText = aiJson.reply || `Hey! I am parsing global energy levels. Type "/help" to review my capabilities. 🌌`;
+          const replyText = await aiService.generateTextResponse(content);
           
           const botMessage = {
             id: `msg_ai_pulse_${Date.now()}`,
@@ -115,7 +94,7 @@ export const chatService = {
         } catch (err) {
           console.error('[Bot Reply Engine Error]:', err);
         }
-      }, 1000);
+      }, 600);
     }
 
     return newMessage;

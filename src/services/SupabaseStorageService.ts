@@ -1,5 +1,5 @@
 /**
- * Service for handling file uploads using local edge URLs or mock base64
+ * Service for handling media assets in IndoGram (100% Client-Side / Cloudflare Pages)
  */
 export const SupabaseStorageService = {
   /**
@@ -13,36 +13,17 @@ export const SupabaseStorageService = {
     folder: string = 'general'
   ): Promise<string> => {
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      
-      const response = await fetch('/api/upload-file', {
-        method: 'POST',
-        body: formData,
+      if (typeof window !== 'undefined' && window.URL && window.URL.createObjectURL) {
+        return window.URL.createObjectURL(file);
+      }
+      return new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => resolve('https://cdn-icons-png.flaticon.com/512/1067/1067566.png');
+        reader.readAsDataURL(file);
       });
-      
-      const text = await response.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        throw new Error(`Server did not return valid JSON: ${text}`);
-      }
-
-      if (response.ok && data.downloadUrl) {
-        return data.downloadUrl;
-      }
-      
-      throw new Error(data.message || 'Server upload failed');
-    } catch (error) {
-      console.warn('File Upload to server failed, falling back to local URL:', error);
-      try {
-        // Use standard browser URL object for instant rendering as a robust offline/local fallback
-        const localUrl = URL.createObjectURL(file);
-        return localUrl;
-      } catch (err) {
-        return 'https://cdn-icons-png.flaticon.com/512/1067/1067566.png';
-      }
+    } catch {
+      return 'https://cdn-icons-png.flaticon.com/512/1067/1067566.png';
     }
   },
 
@@ -82,7 +63,8 @@ export const SupabaseStorageService = {
    * Deletes a file from Storage
    */
   deleteFile: async (filePath: string, bucket: string = 'chat-media'): Promise<void> => {
-    // No-op for local memory blobs
+    // No-op for client-side blobs
   }
 };
+
 export const getSupabase = () => null;

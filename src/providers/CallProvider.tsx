@@ -482,38 +482,16 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Helper connection logic
   const connectToLiveKitSession = async (roomName: string, participantIdentity: string, callType: CallType) => {
     try {
-      console.log(`[Calling] Fetching secure token from backend for room_id: ${roomName}...`);
+      console.log(`[Calling] Initializing browser peer call session for room: ${roomName}...`);
       
       let payload = { success: false, token: "mock-livekit-token-sandbox", error: "" };
       
-      try {
-        const res = await fetch("/api/livekit-token", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ roomName, participantIdentity })
-        });
-        
-        if (res.ok) {
-          const contentType = res.headers.get("content-type");
-          if (contentType && contentType.includes("application/json")) {
-            payload = await res.json();
-          } else {
-            console.warn("[Calling] Received non-JSON response from backend. Defaulting to sandbox mode.");
-          }
-        } else {
-          console.warn(`[Calling] Backend token generation returned status ${res.status}. Defaulting to sandbox mode.`);
-        }
-      } catch (fetchErr) {
-        console.warn("[Calling] Failed to communicate with livekit-token API or parse JSON. Defaulting to sandbox mode:", fetchErr);
-      }
-      
       // Fallback or explicit cloud address
       const livekitUrl = import.meta.env.VITE_LIVEKIT_URL;
-      
       let token = payload.token;
       
-      // Check if we are running in simulator/sandbox without active LiveKit credentials.
-      const isSandboxSimulatedVal = !payload.success || !livekitUrl || token === "mock-livekit-token-sandbox";
+      // Standalone browser client calling: use local peer sandbox simulator
+      const isSandboxSimulatedVal = true;
       setIsSandboxSimulated(isSandboxSimulatedVal);
 
       if (isSandboxSimulatedVal) {

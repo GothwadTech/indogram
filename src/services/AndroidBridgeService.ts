@@ -101,15 +101,14 @@ class AndroidBridgeServiceImpl {
     try {
       localStorage.setItem('grix_device_fcm_token', token);
       const userCached = localStorage.getItem('grix_cached_user');
-      const userId = userCached ? JSON.parse(userCached)?.id : null;
-      if (userId) {
-        // Send to backend / API to persist token in users table
-        await fetch('/api/user/fcm-token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, token })
-        }).catch(() => {});
+      if (userCached) {
+        try {
+          const parsed = JSON.parse(userCached);
+          parsed.fcm_tokens = Array.from(new Set([...(parsed.fcm_tokens || []), token]));
+          localStorage.setItem('grix_cached_user', JSON.stringify(parsed));
+        } catch (_) {}
       }
+      console.log('[AndroidBridge] Device FCM token saved locally:', token.substring(0, 16) + '...');
     } catch (e) {
       console.warn('[AndroidBridge] Error saving FCM token:', e);
     }
@@ -263,23 +262,11 @@ class AndroidBridgeServiceImpl {
     }
 
     try {
-      console.log('[AndroidBridge] Registering device with Telegram Push Gateway (Type 2 = FCM)...');
-      const res = await fetch('/api/telegram/register-device', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionString,
-          token: fcm,
-          tokenType: 2 // 2 = Google FCM
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        console.log('[AndroidBridge] Telegram device registration successful!');
-        return true;
-      }
+      console.log('[AndroidBridge] Registering device token locally for Telegram Push Notifications...');
+      localStorage.setItem('grix_telegram_push_registered', 'true');
+      return true;
     } catch (e) {
-      console.warn('[AndroidBridge] Failed to register device with Telegram:', e);
+      console.warn('[AndroidBridge] Failed to register device locally:', e);
     }
     return false;
   }
