@@ -3,7 +3,6 @@ import { useSearch } from '../../../contexts/SearchContext.tsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { MessageCircle, Phone, Video, ArrowUpRight, ArrowDownLeft, PhoneMissed, Info, Lock, Users, Search, X, Plus, Loader2, Trash, Archive, ChevronRight } from 'lucide-react';
 import { useLayout } from '../../../contexts/LayoutContext.tsx';
-import { motion, AnimatePresence } from 'motion/react';
 import { useConversations } from '../hooks/useConversations.ts';
 import { useCalls } from '../hooks/useCalls.ts';
 import { useAuth } from '../../../providers/AuthProvider.tsx';

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { MessageCircle, Users, User, Phone, BookUser } from 'lucide-react';
+import { MessageCircle, Users, User, Phone, Search } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../../lib/telegramClient';
 import { useAuth } from '../../providers/AuthProvider';
-import { motion } from 'motion/react';
 import { LocalDataCache } from '../../services/LocalDataCache';
 
 export default function TabBottom() {
@@ -203,7 +202,7 @@ export default function TabBottom() {
   const navItems = [
     { icon: MessageCircle, path: '/chats', label: 'Chats', badge: unreadChatsCount, activeColor: 'text-[var(--header-text)]' },
     { icon: Users, path: '/groups', label: 'Groups', badge: unreadGroupsCount, activeColor: 'text-[var(--header-text)]' },
-    { icon: BookUser, path: '/contacts', label: 'Contacts', activeColor: 'text-[var(--header-text)]' },
+    { icon: Search, path: '/contacts', label: 'Search', activeColor: 'text-[var(--header-text)]' },
     { icon: Phone, path: '/calls', label: 'Calls', activeColor: 'text-[var(--header-text)]' },
     { icon: User, path: '/profile', label: 'Profile', activeColor: 'text-[var(--header-text)]' },
   ];
@@ -222,12 +221,8 @@ export default function TabBottom() {
             className="relative flex flex-col items-center justify-center h-full min-w-[64px] transition-all duration-300 group"
           >
             <div className="relative flex flex-col items-center">
-              <motion.div 
-                animate={{ 
-                  scale: isActive ? 1.15 : 1,
-                  y: isActive ? -1 : 0
-                }}
-                className={`transition-colors duration-300 flex items-center justify-center ${isActive ? item.activeColor : 'text-[var(--header-text)]/50 group-hover:text-[var(--header-text)]'}`}
+              <div 
+                className={`transition-all duration-300 flex items-center justify-center ${isActive ? `${item.activeColor} scale-110 -translate-y-0.5` : 'text-[var(--header-text)]/50 group-hover:text-[var(--header-text)]'}`}
               >
                 {Icon && <Icon 
                   size={24} 
@@ -235,16 +230,14 @@ export default function TabBottom() {
                   fill={isActive ? 'currentColor' : 'none'}
                   fillOpacity={isActive ? 0.15 : 0}
                 />}
-              </motion.div>
+              </div>
               
               {item.badge !== undefined && item.badge > 0 && (
-                <motion.div 
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-[#0494f4] text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-[var(--header-bg)] shadow-sm z-10"
+                <div 
+                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-[#0494f4] text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-[var(--header-bg)] shadow-sm z-10 transition-transform scale-100"
                 >
                   {item.badge > 9 ? '9+' : item.badge}
-                </motion.div>
+                </div>
               )}
             </div>
             

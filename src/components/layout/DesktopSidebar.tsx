@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { MessageCircle, Users, Contact, Phone, UserCircle, Settings, Bell } from 'lucide-react';
-import { motion } from 'motion/react';
+import { MessageCircle, Users, Search, Phone, UserCircle, Settings, Bell } from 'lucide-react';
 
 export default function DesktopSidebar() {
   const location = useLocation();
@@ -11,7 +10,7 @@ export default function DesktopSidebar() {
   const navItems = [
     { icon: MessageCircle, path: '/chats', label: 'Chats' },
     { icon: Users, path: '/groups', label: 'Groups' },
-    { icon: Contact, path: '/contacts', label: 'Contacts' },
+    { icon: Search, path: '/contacts', label: 'Search' },
     { icon: Phone, path: '/calls', label: 'Calls' },
     { icon: UserCircle, path: '/profile', label: 'Profile' },
   ];

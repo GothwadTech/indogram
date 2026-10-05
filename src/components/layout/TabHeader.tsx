@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { 
   Search, 
   Bell, 
@@ -348,17 +347,15 @@ export default function TabHeader() {
             >
               <MoreVertical size={22} className="text-[var(--text-primary)]" />
             </button>
-            <AnimatePresence>
-              {showSelectMenu && (
-                <ChatSelectDropdown
-                  isOpen={showSelectMenu}
-                  onClose={() => setShowSelectMenu(false)}
-                  onSelectAll={handleSelectAll}
-                  onLockChats={handleLockChats}
-                  onActionWithAlert={handleActionWithAlert}
-                />
-              )}
-            </AnimatePresence>
+            {showSelectMenu && (
+              <ChatSelectDropdown
+                isOpen={showSelectMenu}
+                onClose={() => setShowSelectMenu(false)}
+                onSelectAll={handleSelectAll}
+                onLockChats={handleLockChats}
+                onActionWithAlert={handleActionWithAlert}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -405,17 +402,15 @@ export default function TabHeader() {
             >
               <MoreVertical size={22} className="text-[var(--header-text)]" />
             </button>
-            <AnimatePresence>
-              {showMenu && (
-                <ChatTabDropdown 
-                  isOpen={showMenu}
-                  onClose={() => setShowMenu(false)}
-                  chatListFilter={chatListFilter}
-                  setChatListFilter={setChatListFilter}
-                  showHiddenChatsEntry={userData?.hiddenChatSettings?.showMenuEntry !== false}
-                />
-              )}
-            </AnimatePresence>
+            {showMenu && (
+              <ChatTabDropdown 
+                isOpen={showMenu}
+                onClose={() => setShowMenu(false)}
+                chatListFilter={chatListFilter}
+                setChatListFilter={setChatListFilter}
+                showHiddenChatsEntry={userData?.hiddenChatSettings?.showMenuEntry !== false}
+              />
+            )}
           </div>
         )}
 
@@ -429,14 +424,12 @@ export default function TabHeader() {
             >
               <MoreVertical size={22} className="text-[var(--header-text)]" />
             </button>
-            <AnimatePresence>
-              {showMenu && (
-                <GroupsTabDropdown 
-                  isOpen={showMenu}
-                  onClose={() => setShowMenu(false)}
-                />
-              )}
-            </AnimatePresence>
+            {showMenu && (
+              <GroupsTabDropdown 
+                isOpen={showMenu}
+                onClose={() => setShowMenu(false)}
+              />
+            )}
           </div>
         )}
 
@@ -450,14 +443,12 @@ export default function TabHeader() {
             >
               <MoreVertical size={22} className="text-[var(--header-text)]" />
             </button>
-            <AnimatePresence>
-              {showProfileMenu && (
-                <ProfileTabDropdown 
-                  isOpen={showProfileMenu}
-                  onClose={() => setShowProfileMenu(false)}
-                />
-              )}
-            </AnimatePresence>
+            {showProfileMenu && (
+              <ProfileTabDropdown 
+                isOpen={showProfileMenu}
+                onClose={() => setShowProfileMenu(false)}
+              />
+            )}
           </div>
         )}
 

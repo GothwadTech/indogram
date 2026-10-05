@@ -8,7 +8,6 @@ import {
   Shield,
   Terminal
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../providers/AuthProvider.tsx';
 import { MultiAccountService, StoredAccount } from '../../services/MultiAccountService';
@@ -71,12 +70,8 @@ export const ProfileTabDropdown: React.FC<ProfileTabDropdownProps> = ({
       />
 
       {/* Profile menu dropdown styling matching ChatTabDropdown precisely */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: -10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: -10 }}
-        transition={{ duration: 0.12, ease: 'easeOut' }}
-        className="absolute right-0 top-11 z-[101] w-[190px] bg-[var(--bg-card)] border border-[var(--border-color)]/60 shadow-[0_10px_35px_rgba(0,0,0,0.15)] rounded-2xl p-1.5 flex flex-col gap-[1px] text-[var(--text-primary)] overflow-hidden select-none"
+      <div
+        className="absolute right-0 top-11 z-[101] w-[190px] bg-[var(--bg-card)] border border-[var(--border-color)]/60 shadow-[0_10px_35px_rgba(0,0,0,0.15)] rounded-2xl p-1.5 flex flex-col gap-[1px] text-[var(--text-primary)] overflow-hidden select-none animate-in fade-in zoom-in-95 duration-100"
       >
         <div className="flex flex-col gap-[1px]">
           {/* Top: Current active account (styled exactly like switch profiles, with User icon) */}
@@ -147,7 +142,7 @@ export const ProfileTabDropdown: React.FC<ProfileTabDropdownProps> = ({
             <span>Log Out</span>
           </button>
         </div>
-      </motion.div>
+      </div>
     </>
   );
 };

@@ -1,6 +1,5 @@
 import React from 'react';
 import { useSearch } from '../../contexts/SearchContext.tsx';
-import { motion, AnimatePresence } from 'motion/react';
 import { Search, X } from 'lucide-react';
 import TabHeader from './TabHeader.tsx';
 

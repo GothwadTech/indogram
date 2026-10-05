@@ -12,7 +12,6 @@ import {
   UserPlus,
   CheckSquare
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useLayout } from '../../contexts/LayoutContext.tsx';
 
@@ -75,57 +74,38 @@ export const ChatTabDropdown: React.FC<ChatTabDropdownProps> = ({
       />
 
       {/* Symmetrical elegant dropdown matching ChatHeaderDropdown precisely */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: -10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: -10 }}
-        transition={{ duration: 0.12, ease: 'easeOut' }}
-        className="absolute right-0 top-11 z-[101] w-[190px] bg-[var(--bg-card)] border border-[var(--border-color)]/60 shadow-[0_10px_35px_rgba(0,0,0,0.15)] rounded-2xl p-1.5 flex flex-col gap-[1px] text-[var(--text-primary)] overflow-hidden select-none"
+      <div
+        className="absolute right-0 top-11 z-[101] w-[190px] bg-[var(--bg-card)] border border-[var(--border-color)]/60 shadow-[0_10px_35px_rgba(0,0,0,0.15)] rounded-2xl p-1.5 flex flex-col gap-[1px] text-[var(--text-primary)] overflow-hidden select-none animate-in fade-in zoom-in-95 duration-100"
       >
-        <AnimatePresence mode="wait">
-          {page === 1 ? (
-            <motion.div
-              key="page1"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 10 }}
-              transition={{ duration: 0.1 }}
-              className="flex flex-col gap-[1px]"
-            >
-              {menuOptions.map((opt) => (
-                <button
-                  key={opt.label}
-                  type="button"
-                  onClick={opt.onClick}
-                  className="w-full px-4 py-2.5 text-left text-[13px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-main)] active:bg-[var(--bg-main)]/80 transition-colors flex items-center gap-3 rounded-xl cursor-pointer border-none bg-transparent"
-                >
-                  <opt.icon size={16} className="text-[var(--text-secondary)]" />
-                  <span>{opt.label}</span>
-                </button>
-              ))}
-
-              {/* Page Toggle Button: More Options */}
+        {page === 1 ? (
+          <div className="flex flex-col gap-[1px]">
+            {menuOptions.map((opt) => (
               <button
+                key={opt.label}
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setPage(2); }}
-                className="w-full px-4 py-2.5 text-left text-[13px] font-semibold text-[#0494f4] hover:bg-[var(--bg-main)] active:bg-[var(--bg-main)]/80 transition-colors flex items-center justify-between rounded-xl cursor-pointer border-none bg-transparent border-t border-[var(--border-color)]/30 mt-1 pt-2"
+                onClick={opt.onClick}
+                className="w-full px-4 py-2.5 text-left text-[13px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-main)] active:bg-[var(--bg-main)]/80 transition-colors flex items-center gap-3 rounded-xl cursor-pointer border-none bg-transparent"
               >
-                <span className="flex items-center gap-3">
-                  <ChevronRight size={16} className="text-[#0494f4]" />
-                  <span>More Options</span>
-                </span>
-                <ChevronRight size={15} className="text-[#0494f4]/80" />
+                <opt.icon size={16} className="text-[var(--text-secondary)]" />
+                <span>{opt.label}</span>
               </button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="page2"
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.1 }}
-              className="flex flex-col gap-[1px]"
+            ))}
+
+            {/* Page Toggle Button: More Options */}
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setPage(2); }}
+              className="w-full px-4 py-2.5 text-left text-[13px] font-semibold text-[#0494f4] hover:bg-[var(--bg-main)] active:bg-[var(--bg-main)]/80 transition-colors flex items-center justify-between rounded-xl cursor-pointer border-none bg-transparent border-t border-[var(--border-color)]/30 mt-1 pt-2"
             >
+              <span className="flex items-center gap-3">
+                <ChevronRight size={16} className="text-[#0494f4]" />
+                <span>More Options</span>
+              </span>
+              <ChevronRight size={15} className="text-[#0494f4]/80" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-[1px]">
               {filterOptions.map((opt) => {
                 const isSelected = chatListFilter === opt.filter;
                 return (
@@ -162,10 +142,9 @@ export const ChatTabDropdown: React.FC<ChatTabDropdownProps> = ({
                 </span>
                 <ChevronLeft size={15} className="text-[#0494f4]/80" />
               </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+          </div>
+        )}
+      </div>
     </>
   );
 };

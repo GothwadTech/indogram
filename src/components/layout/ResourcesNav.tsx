@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { 
   Phone, 
   MessageSquare, 
@@ -109,11 +108,8 @@ export default function ResourcesNav({ tab }: ResourcesNavProps) {
               </span>
               
               {isActive && (
-                <motion.div 
-                  layoutId={`nav-indicator-${tab}`}
+                <div 
                   className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500"
-                  initial={false}
-                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 />
               )}
             </button>

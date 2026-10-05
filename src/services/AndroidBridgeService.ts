@@ -1,5 +1,13 @@
 // Service to handle communication between IndoGram Web and Android Native App (WebView Bridge)
 
+export interface UpdateCheckData {
+  hasUpdate: boolean;
+  latestVersion: string;
+  currentVersion: string;
+  downloadUrl?: string;
+  releaseNotes?: string;
+}
+
 export interface AndroidNativeInterface {
   getFCMToken?: () => string;
   onUserLoggedIn?: (userId: string, phone: string, extraJson?: string) => void;
@@ -7,6 +15,11 @@ export interface AndroidNativeInterface {
   onCallStateChanged?: (state: string, callDataJson?: string) => void;
   showNotification?: (title: string, body: string, payloadJson?: string) => void;
   vibrateDevice?: (durationMs: number) => void;
+  getAppVersion?: () => string;
+  getAppVersionCode?: () => number | string;
+  hasInstallPermission?: () => boolean;
+  requestInstallPermission?: () => void;
+  checkForUpdates?: () => void;
 }
 
 declare global {
@@ -16,18 +29,20 @@ declare global {
     DEVICE_FCM_TOKEN?: string;
     onAndroidNotificationClick?: (chatId: string) => void;
     setDeviceFCMToken?: (token: string) => void;
+    onUpdateCheckResult?: (data: UpdateCheckData | string) => void;
   }
 }
 
 class AndroidBridgeServiceImpl {
   private fcmToken: string | null = null;
   private navigationListeners: ((chatId: string) => void)[] = [];
+  private updateCheckListeners: ((data: UpdateCheckData) => void)[] = [];
 
   constructor() {
     this.setupGlobals();
   }
 
-  private setupGlobals() {
+  public setupGlobals() {
     if (typeof window === 'undefined') return;
 
     // Check if Android app pre-injected DEVICE_FCM_TOKEN
@@ -35,7 +50,7 @@ class AndroidBridgeServiceImpl {
       this.fcmToken = window.DEVICE_FCM_TOKEN;
     }
 
-    // Handler called by Android native code when user clicks an Android system notification
+    // 1. Define window.onAndroidNotificationClick = function(chatId) { ... }
     window.onAndroidNotificationClick = (chatId: string) => {
       console.log('[AndroidBridge] Native notification clicked for chatId:', chatId);
       this.navigationListeners.forEach(listener => {
@@ -45,13 +60,59 @@ class AndroidBridgeServiceImpl {
       window.dispatchEvent(new CustomEvent('android_open_chat', { detail: { chatId } }));
     };
 
-    // Handler called by Android native code to dynamically set FCM token
+    // 2. Define window.setDeviceFCMToken = function(token) { ... } to save the device FCM token to our database
     window.setDeviceFCMToken = (token: string) => {
       console.log('[AndroidBridge] Received dynamic FCM token from Android Native:', token ? `${token.substring(0, 10)}...` : 'none');
       this.fcmToken = token;
       window.DEVICE_FCM_TOKEN = token;
+      this.saveDeviceFCMToken(token);
       this.registerDeviceWithTelegram(token);
     };
+
+    // 3. Define window.onUpdateCheckResult = function(data) { ... }
+    window.onUpdateCheckResult = (data: UpdateCheckData | string) => {
+      console.log('[AndroidBridge] onUpdateCheckResult triggered:', data);
+      let parsed: UpdateCheckData;
+      if (typeof data === 'string') {
+        try {
+          parsed = JSON.parse(data);
+        } catch {
+          parsed = {
+            hasUpdate: false,
+            latestVersion: '1.0.0',
+            currentVersion: '1.0.0'
+          };
+        }
+      } else {
+        parsed = data;
+      }
+
+      this.updateCheckListeners.forEach(listener => {
+        try { listener(parsed); } catch (e) { console.error(e); }
+      });
+    };
+  }
+
+  /**
+   * Save FCM token to local storage and database
+   */
+  public async saveDeviceFCMToken(token: string) {
+    if (!token) return;
+    try {
+      localStorage.setItem('grix_device_fcm_token', token);
+      const userCached = localStorage.getItem('grix_cached_user');
+      const userId = userCached ? JSON.parse(userCached)?.id : null;
+      if (userId) {
+        // Send to backend / API to persist token in users table
+        await fetch('/api/user/fcm-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, token })
+        }).catch(() => {});
+      }
+    } catch (e) {
+      console.warn('[AndroidBridge] Error saving FCM token:', e);
+    }
   }
 
   /**
@@ -63,13 +124,108 @@ class AndroidBridgeServiceImpl {
   }
 
   /**
-   * Detects if the current web app is running inside the native Android WebView wrapper
+   * Requirement 1:
+   * const isAndroidApp = navigator.userAgent.includes("IndoGramAndroid") || (typeof window.AndroidBridge !== "undefined");
    */
   public isAndroidApp(): boolean {
     if (typeof window === 'undefined') return false;
-    const hasBridge = !!(window.AndroidBridge || window.AndroidApp);
-    const hasUserAgent = navigator.userAgent.includes('IndoGramAndroid') || navigator.userAgent.includes('wv');
-    return hasBridge || hasUserAgent;
+    return navigator.userAgent.includes("IndoGramAndroid") || (typeof window.AndroidBridge !== "undefined");
+  }
+
+  /**
+   * Current Version: window.AndroidBridge.getAppVersion() (e.g. "1.0.0")
+   */
+  public getAppVersion(): string {
+    const bridge = this.getBridge();
+    if (bridge && typeof bridge.getAppVersion === 'function') {
+      try {
+        const v = bridge.getAppVersion();
+        if (v) return String(v);
+      } catch (e) {
+        console.warn('[AndroidBridge] getAppVersion error:', e);
+      }
+    }
+    return '1.0.0';
+  }
+
+  /**
+   * Version Code: window.AndroidBridge.getAppVersionCode()
+   */
+  public getAppVersionCode(): string | number {
+    const bridge = this.getBridge();
+    if (bridge && typeof bridge.getAppVersionCode === 'function') {
+      try {
+        const code = bridge.getAppVersionCode();
+        if (code !== undefined && code !== null) return code;
+      } catch (e) {
+        console.warn('[AndroidBridge] getAppVersionCode error:', e);
+      }
+    }
+    return 1;
+  }
+
+  /**
+   * Check Unknown Sources / Install Permission status: window.AndroidBridge.hasInstallPermission()
+   */
+  public hasInstallPermission(): boolean {
+    const bridge = this.getBridge();
+    if (bridge && typeof bridge.hasInstallPermission === 'function') {
+      try {
+        return Boolean(bridge.hasInstallPermission());
+      } catch (e) {
+        console.warn('[AndroidBridge] hasInstallPermission error:', e);
+      }
+    }
+    return true; // Default to true if not on Android
+  }
+
+  /**
+   * Request Install Permission: window.AndroidBridge.requestInstallPermission()
+   */
+  public requestInstallPermission(): void {
+    const bridge = this.getBridge();
+    if (bridge && typeof bridge.requestInstallPermission === 'function') {
+      try {
+        bridge.requestInstallPermission();
+      } catch (e) {
+        console.warn('[AndroidBridge] requestInstallPermission error:', e);
+      }
+    }
+  }
+
+  /**
+   * Trigger update check: window.AndroidBridge.checkForUpdates()
+   */
+  public checkForUpdates(): void {
+    const bridge = this.getBridge();
+    if (bridge && typeof bridge.checkForUpdates === 'function') {
+      try {
+        bridge.checkForUpdates();
+      } catch (e) {
+        console.warn('[AndroidBridge] checkForUpdates error:', e);
+      }
+    } else {
+      // Simulate or fallback response if bridge mock
+      setTimeout(() => {
+        if (typeof window.onUpdateCheckResult === 'function') {
+          window.onUpdateCheckResult({
+            hasUpdate: false,
+            latestVersion: this.getAppVersion(),
+            currentVersion: this.getAppVersion()
+          });
+        }
+      }, 800);
+    }
+  }
+
+  /**
+   * Listen for native response from window.onUpdateCheckResult
+   */
+  public onUpdateCheckResult(callback: (data: UpdateCheckData) => void): () => void {
+    this.updateCheckListeners.push(callback);
+    return () => {
+      this.updateCheckListeners = this.updateCheckListeners.filter(cb => cb !== callback);
+    };
   }
 
   /**
@@ -89,7 +245,7 @@ class AndroidBridgeServiceImpl {
         console.warn('[AndroidBridge] Error calling bridge.getFCMToken():', e);
       }
     }
-    return window.DEVICE_FCM_TOKEN || null;
+    return window.DEVICE_FCM_TOKEN || localStorage.getItem('grix_device_fcm_token') || null;
   }
 
   /**
@@ -98,13 +254,11 @@ class AndroidBridgeServiceImpl {
   public async registerDeviceWithTelegram(token?: string): Promise<boolean> {
     const fcm = token || this.getFCMToken();
     if (!fcm) {
-      console.log('[AndroidBridge] No FCM token available for Telegram device registration.');
       return false;
     }
 
     const sessionString = localStorage.getItem('grix_tg_string_session');
     if (!sessionString) {
-      console.log('[AndroidBridge] User not authenticated yet; deferring device registration.');
       return false;
     }
 
@@ -131,13 +285,15 @@ class AndroidBridgeServiceImpl {
   }
 
   /**
-   * Notify Android native app that user has logged in
+   * Requirement 4: On successful user login:
+   * window.AndroidBridge.onUserLoggedIn(userId, phone, JSON.stringify(userData))
    */
-  public notifyUserLoggedIn(userId: string, phone: string, extra?: any): void {
+  public notifyUserLoggedIn(userId: string, phone: string, userData?: any): void {
     const bridge = this.getBridge();
     if (bridge && typeof bridge.onUserLoggedIn === 'function') {
       try {
-        bridge.onUserLoggedIn(userId, phone, JSON.stringify(extra || {}));
+        const jsonStr = typeof userData === 'string' ? userData : JSON.stringify(userData || {});
+        bridge.onUserLoggedIn(userId, phone, jsonStr);
         console.log('[AndroidBridge] Notified native Android app of user login:', { userId, phone });
       } catch (e) {
         console.warn('[AndroidBridge] Error calling onUserLoggedIn:', e);
@@ -148,7 +304,8 @@ class AndroidBridgeServiceImpl {
   }
 
   /**
-   * Notify Android native app that user has logged out
+   * Requirement 4: On user logout:
+   * window.AndroidBridge.onUserLoggedOut()
    */
   public notifyUserLoggedOut(): void {
     const bridge = this.getBridge();
@@ -170,7 +327,6 @@ class AndroidBridgeServiceImpl {
     if (bridge && typeof bridge.onCallStateChanged === 'function') {
       try {
         bridge.onCallStateChanged(state, JSON.stringify(callData || {}));
-        console.log('[AndroidBridge] Notified native Android of call state change:', state);
       } catch (e) {
         console.warn('[AndroidBridge] Error calling onCallStateChanged:', e);
       }

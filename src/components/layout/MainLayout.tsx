@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState, Suspense } from 'react';
 import { Outlet, useLocation, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
 import { PhoneOff } from 'lucide-react';
 import { useCall } from '../../providers/CallProvider';
 import TopNav from './TopNav.tsx';
@@ -181,19 +180,12 @@ export default function MainLayout() {
         {/* We use [transform:translate(0,0)] so that position:fixed elements are bounded inside this column */}
         <div className="w-[380px] h-full flex flex-col border-r border-[var(--border-color)]/20 bg-[var(--bg-card)] shrink-0 overflow-hidden relative [transform:translate3d(0,0,0)] z-20">
           
-          <AnimatePresence>
-            {isOffline && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="bg-amber-600 text-white text-center py-1.5 px-4 text-[10px] font-bold font-mono tracking-tight flex items-center justify-center gap-1.5 z-40 border-b border-amber-500/30 shrink-0 select-none"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                <span>Operating in Offline Cache Mode</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {isOffline && (
+            <div className="bg-amber-600 text-white text-center py-1.5 px-4 text-[10px] font-bold font-mono tracking-tight flex items-center justify-center gap-1.5 z-40 border-b border-amber-500/30 shrink-0 select-none animate-in fade-in duration-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+              <span>Operating in Offline Cache Mode</span>
+            </div>
+          )}
 
           {/* Realtime Call indicator on desktop */}
           {activeCall && (
@@ -251,65 +243,51 @@ export default function MainLayout() {
     <div className="h-full flex flex-col overflow-hidden">
       {showTopNav && <TopNav />}
 
-      <AnimatePresence>
-        {isOffline && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="bg-amber-600 text-white text-center py-1.5 px-4 text-xs font-bold font-mono tracking-tight flex items-center justify-center gap-1.5 z-40 border-b border-amber-500/30 shrink-0 select-none"
-          >
-            <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-            <span>Operating in Offline Cache Mode</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isOffline && (
+        <div className="bg-amber-600 text-white text-center py-1.5 px-4 text-xs font-bold font-mono tracking-tight flex items-center justify-center gap-1.5 z-40 border-b border-amber-500/30 shrink-0 select-none animate-in fade-in duration-200">
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+          <span>Operating in Offline Cache Mode</span>
+        </div>
+      )}
       
       {/* Active Call Floating Bar (WhatsApp-Style) */}
-      <AnimatePresence>
-        {activeCall && !location.pathname.includes('/call/') && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="shrink-0 bg-emerald-600 dark:bg-emerald-700 text-white flex items-center justify-between border-b border-emerald-500/35 overflow-hidden shadow-md z-[51]"
+      {activeCall && !location.pathname.includes('/call/') && (
+        <div className="shrink-0 bg-emerald-600 dark:bg-emerald-700 text-white flex items-center justify-between border-b border-emerald-500/35 overflow-hidden shadow-md z-[51] animate-in fade-in duration-200">
+          <Link 
+            to={`/call/${activeCall.otherUserId}?type=${activeCall.type}&role=${activeCall.role}&callId=${activeCall.id}`} 
+            className="flex-1 px-4 py-2 flex items-center gap-3 active:bg-emerald-700/50 transition-colors"
           >
-            <Link 
-              to={`/call/${activeCall.otherUserId}?type=${activeCall.type}&role=${activeCall.role}&callId=${activeCall.id}`} 
-              className="flex-1 px-4 py-2 flex items-center gap-3 active:bg-emerald-700/50 transition-colors"
-            >
-              <div className="relative flex items-center justify-center">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                </span>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-black tracking-tight leading-none truncate">
-                  {activeCall.type === 'video' ? '📺 Video Call' : '📞 Voice Call'} active with {activeCall.receiver?.full_name || 'Grixvibe User'}
-                </p>
-                <p className="text-[10px] font-mono leading-none opacity-80 mt-1">
-                  Tap to return • {formatTimer(timer)}
-                </p>
-              </div>
-            </Link>
-            <div className="px-3 border-l border-emerald-500/20 py-1.5 flex items-center">
-              <button 
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  endCall();
-                }}
-                className="bg-rose-500 hover:bg-rose-600 active:scale-90 p-1.5 rounded-full shadow-md text-white transition-all cursor-pointer"
-                title="Hang up"
-              >
-                <PhoneOff size={11} />
-              </button>
+            <div className="relative flex items-center justify-center">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+              </span>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className="min-w-0">
+              <p className="text-xs font-black tracking-tight leading-none truncate">
+                {activeCall.type === 'video' ? '📺 Video Call' : '📞 Voice Call'} active with {activeCall.receiver?.full_name || 'Grixvibe User'}
+              </p>
+              <p className="text-[10px] font-mono leading-none opacity-80 mt-1">
+                Tap to return • {formatTimer(timer)}
+              </p>
+            </div>
+          </Link>
+          <div className="px-3 border-l border-emerald-500/20 py-1.5 flex items-center">
+            <button 
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                endCall();
+              }}
+              className="bg-rose-500 hover:bg-rose-600 active:scale-90 p-1.5 rounded-full shadow-md text-white transition-all cursor-pointer"
+              title="Hang up"
+            >
+              <PhoneOff size={11} />
+            </button>
+          </div>
+        </div>
+      )}
       
       {/* Static header bar without any slide heights and delays */}
       {showTopNav && currentTab && isResourcesNavOpen && (

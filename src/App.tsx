@@ -6,7 +6,6 @@ import { CacheService } from './services/CacheService.ts';
 import NotificationHandler from './components/NotificationHandler.tsx';
 import DesktopSidebar from './components/layout/DesktopSidebar';
 import IncomingCallNotification from './components/incoming-call/IncomingCallNotification.tsx';
-import { motion } from 'motion/react';
 import { useAuth } from './providers/AuthProvider';
 import { useTheme } from './contexts/ThemeContext';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -19,9 +18,9 @@ function ErrorFallback({ error }: { error: any }) {
   return (
     <div className="h-[100dvh] flex flex-col items-center justify-center bg-[var(--bg-main)] p-6 text-center">
       <div className="w-16 h-16 bg-red-100/10 text-red-600 rounded-full flex items-center justify-center mb-4">
-        <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
+        <div className="animate-pulse">
           <img src={APP_CONFIG.LOGO_URL} className="w-10 h-10 object-contain grayscale opacity-50" alt="Error" />
-        </motion.div>
+        </div>
       </div>
       <h2 className="text-xl font-bold text-[var(--text-primary)] mb-2">Something went wrong</h2>
       <p className="text-sm text-[var(--text-secondary)] mb-6 max-w-xs">{error.message}</p>
