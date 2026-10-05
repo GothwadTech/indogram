@@ -30,6 +30,26 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copiedError, setCopiedError] = useState(false);
+  const [showServerConfig, setShowServerConfig] = useState(false);
+  const [customBackendUrl, setCustomBackendUrl] = useState(() => {
+    return (typeof window !== 'undefined' && localStorage.getItem('grix_backend_api_url')) || '';
+  });
+  const [serverSaved, setServerSaved] = useState(false);
+
+  const handleSaveBackendUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (typeof window !== 'undefined') {
+      const clean = customBackendUrl.trim();
+      if (clean) {
+        localStorage.setItem('grix_backend_api_url', clean);
+      } else {
+        localStorage.removeItem('grix_backend_api_url');
+      }
+      setServerSaved(true);
+      setError('');
+      setTimeout(() => setServerSaved(false), 3000);
+    }
+  };
 
   const handleCopyError = () => {
     if (!error) return;
@@ -626,6 +646,42 @@ export default function LoginScreen() {
                 )}
               </div>
             </div>
+          </motion.div>
+        )}
+
+        {/* If HTTP 405 or server error occurs, offer helpful Server Configuration */}
+        {error && (error.includes('405') || error.includes('Backend API route not found')) && (
+          <motion.div 
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full mt-3 p-3.5 bg-blue-500/10 border border-blue-500/25 rounded-xl text-left"
+          >
+            <p className="text-xs font-bold text-blue-400 mb-1 flex items-center gap-1.5">
+              <span>Why HTTP 405 occurred:</span>
+            </p>
+            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed mb-2.5">
+              Cloudflare Pages hosts only static frontend files and rejects POST API calls without the active Node.js server (<code className="text-blue-300">server.ts</code>). If your Node server is running on a URL (e.g. Render, Railway, VPS, or Cloudflare Worker), enter it below:
+            </p>
+            <form onSubmit={handleSaveBackendUrl} className="flex flex-col gap-2">
+              <input
+                type="url"
+                placeholder="https://your-backend.railway.app or onrender.com"
+                value={customBackendUrl}
+                onChange={(e) => setCustomBackendUrl(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:border-[#0494f4]"
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-[#0494f4] hover:bg-[#0494f4]/90 text-white text-xs font-bold rounded-lg transition-all cursor-pointer"
+                >
+                  Save Backend URL
+                </button>
+                {serverSaved && (
+                  <span className="text-[11px] font-bold text-emerald-400">✓ Saved! Try logging in now</span>
+                )}
+              </div>
+            </form>
           </motion.div>
         )}
 

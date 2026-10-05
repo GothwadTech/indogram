@@ -10,9 +10,19 @@ export interface TelegramSession {
   sessionHash: string;
 }
 
+export function getApiBaseUrl(): string {
+  if (typeof window === 'undefined') return '';
+  const custom = localStorage.getItem('grix_backend_api_url');
+  if (custom) return custom.trim().replace(/\/+$/, '');
+  const envUrl = (import.meta as any).env?.VITE_API_URL;
+  if (envUrl) return String(envUrl).trim().replace(/\/+$/, '');
+  return '';
+}
+
 async function safeJsonFetch(url: string, options: RequestInit): Promise<{ success: boolean; data?: any; error?: string; message?: string }> {
   try {
-    const res = await fetch(url, options);
+    const targetUrl = url.startsWith('/') ? `${getApiBaseUrl()}${url}` : url;
+    const res = await fetch(targetUrl, options);
     const text = await res.text();
     let data: any = null;
     try {
@@ -24,7 +34,9 @@ async function safeJsonFetch(url: string, options: RequestInit): Promise<{ succe
     if (!res.ok) {
       let errMsg = data?.message || data?.error;
       if (!errMsg) {
-        if (res.status === 404) {
+        if (res.status === 405) {
+          errMsg = `HTTP 405 Method Not Allowed: Cloudflare Pages is hosting only static frontend files. It rejects POST requests because the Node.js backend server (server.ts / npm start) is not running on this domain. Connect your backend server or set VITE_API_URL.`;
+        } else if (res.status === 404) {
           errMsg = `Backend API route not found (${res.status} 404). Your Cloudflare setup is serving static files without the backend API server. Ensure Cloudflare Worker or backend proxy is active.`;
         } else if (res.status === 502 || res.status === 521 || res.status === 504) {
           errMsg = `Backend server unreachable (${res.status} Bad Gateway). Cloudflare cannot connect to origin server.`;
