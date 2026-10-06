@@ -3,6 +3,17 @@
     height: 100%;
   }
 
+  #LeftColumn {
+    display: flex;
+    flex-direction: column;
+
+    > .Transition {
+      overflow: hidden;
+      flex: 1;
+      min-height: 0;
+    }
+  }
+
   .left-header {
     display: flex;
     flex-shrink: 0;

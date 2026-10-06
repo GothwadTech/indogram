@@ -21,6 +21,7 @@ import {
   APP_CODE_NAME,
   DEBUG, DEBUG_GRAMJS, IS_TEST, LANG_PACK, TELEGRAM_API_HASH, TELEGRAM_API_ID, UPLOAD_WORKERS,
 } from '../../../config';
+import { DEMO_MOCKS_SCENARIO } from '../../../util/demoMode';
 import { pause } from '../../../util/schedulers';
 import { buildWebPage } from '../apiBuilders/messageContent';
 import {
@@ -96,7 +97,9 @@ export async function init(initialArgs: ApiInitialArgs, onConnected?: NoneToVoid
 
   const {
     userAgent, platform, sessionData, isWebmSupported, maxBufferSize, webAuthToken, dcId,
-    mockScenario, shouldForceHttpTransport, shouldAllowHttpTransport,
+    mockScenario,
+    isDemoMode: isDemoModeRequested,
+    shouldForceHttpTransport, shouldAllowHttpTransport,
     shouldDebugExportedSenders, langCode, isTestServerRequested, accountIds,
     hasPasskeySupport, webAuthUserId,
   } = initialArgs;
@@ -107,7 +110,7 @@ export async function init(initialArgs: ApiInitialArgs, onConnected?: NoneToVoid
 
   (self as any).maxBufferSize = maxBufferSize;
 
-  client = new TelegramClient(
+  client = new (isDemoModeRequested ? await getMockedClientConstructor() : TelegramClient)(
     session,
     TELEGRAM_API_ID,
     TELEGRAM_API_HASH,
@@ -154,7 +157,7 @@ export async function init(initialArgs: ApiInitialArgs, onConnected?: NoneToVoid
         webAuthToken,
         webAuthUserId,
         webAuthTokenFailed: onWebAuthTokenFailed,
-        mockScenario,
+        mockScenario: mockScenario || (isDemoModeRequested ? DEMO_MOCKS_SCENARIO : undefined),
         accountIds,
         hasPasskeySupport,
       }, onConnected);
@@ -192,6 +195,14 @@ export async function init(initialArgs: ApiInitialArgs, onConnected?: NoneToVoid
 
     throw err;
   }
+}
+
+// Demo mode swaps the real network client for the mocked one at runtime, so the same build
+// can show the interface with sample data. The mocked client ignores the constructor arguments.
+async function getMockedClientConstructor(): Promise<typeof TelegramClient> {
+  const { default: MockedClient } = await import('../../../lib/gramjs/client/MockClient');
+
+  return MockedClient as unknown as typeof TelegramClient;
 }
 
 export function setIsPremium({ isPremium }: { isPremium: boolean }) {

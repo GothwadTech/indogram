@@ -27,6 +27,7 @@ import Checkbox from '../ui/Checkbox';
 import InputText from '../ui/InputText';
 import Loading from '../ui/Loading';
 import CountryCodeInput from './CountryCodeInput';
+import DemoLoginButton from './DemoLoginButton';
 
 import monkeyPath from '../../assets/monkey.svg';
 
@@ -319,6 +320,7 @@ const AuthPhoneNumber = ({
               {continueText}
             </Button>
           )}
+          <DemoLoginButton />
         </form>
       </div>
     </div>

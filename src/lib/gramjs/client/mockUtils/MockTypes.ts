@@ -37,6 +37,8 @@ export type MockMessage = Omit<Partial<Api.Message>, 'reactions'> & {
   replyToTopId?: number;
   replyToMsgId?: number;
   replyToForumTopic?: boolean;
+  // Mock-only convenience field to give a message a user sender without building a TL peer in JSON
+  fromUserId?: string;
 };
 
 export type MockMessageMedia = {

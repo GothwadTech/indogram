@@ -166,6 +166,15 @@
     }
   }
 
+  .left-header-title {
+    margin-left: 0.375rem;
+  }
+
+  .mobile-menu-button {
+    flex-shrink: 0;
+    margin-left: 0.25rem;
+  }
+
   .left-search-picker-item {
     padding-right: 0;
     font-weight: var(--font-weight-medium);

@@ -2,7 +2,7 @@ import type { DownloadFileWithDcParams } from './downloadFile';
 import type { MockTypes } from './mockUtils/MockTypes';
 import type { SizeType } from './TelegramClient';
 
-import { GENERAL_TOPIC_ID } from '../../../config';
+import { ARCHIVED_FOLDER_ID, GENERAL_TOPIC_ID } from '../../../config';
 import { toJSNumber } from '../../../util/numbers';
 import { Logger } from '../extensions';
 import { UpdateConnectionState } from '../network';
@@ -24,6 +24,16 @@ import { downloadFile } from './downloadFile';
 import MockSender from './MockSender';
 
 const sizeTypes: SizeType[] = ['u', 'v', 'w', 'y', 'd', 'x', 'c', 'm', 'b', 'a', 's', 'f'];
+
+function getDialogPeerId(dialog: Api.Dialog) {
+  const { peer } = dialog;
+
+  if (peer instanceof Api.PeerUser) return String(peer.userId);
+  if (peer instanceof Api.PeerChat) return String(peer.chatId);
+  if (peer instanceof Api.PeerChannel) return String(peer.channelId);
+
+  return undefined;
+}
 
 class TelegramClient {
   private invokeMiddleware?: <A, R>(mockClient: TelegramClient, request: Api.Request<A, R>)
@@ -114,7 +124,10 @@ class TelegramClient {
     }
 
     if (this.mockData.appConfig && request instanceof Api.help.GetAppConfig) {
-      return createMockedJSON(this.mockData.appConfig);
+      return new Api.help.AppConfig({
+        hash: 0,
+        config: createMockedJSON(this.mockData.appConfig),
+      });
     }
 
     if (request instanceof Api.messages.GetDiscussionMessage) {
@@ -266,7 +279,7 @@ class TelegramClient {
     }
 
     if (request instanceof Api.messages.GetDialogs) {
-      if (request.folderId || !(request.offsetPeer instanceof Api.InputPeerEmpty)) {
+      if (!(request.offsetPeer instanceof Api.InputPeerEmpty)) {
         return new Api.messages.Dialogs({
           dialogs: [],
           users: [],
@@ -275,12 +288,19 @@ class TelegramClient {
         });
       }
 
-      return new Api.messages.Dialogs({
-        dialogs: this.getDialogs(),
-        messages: this.getAllMessages(),
-        chats: this.getChatsAndChannels(),
-        users: this.getUsers(),
-      });
+      if (request.folderId === ARCHIVED_FOLDER_ID) {
+        return this.buildDialogsResponse(this.getDialogs('archived'));
+      }
+
+      if (request.folderId) {
+        const filter = this.mockData.dialogFilters.find(({ id }) => id === request.folderId);
+
+        return this.buildDialogsResponse(
+          filter ? this.getDialogsForFilter(filter) : [],
+        );
+      }
+
+      return this.buildDialogsResponse(this.getDialogs());
     }
     return undefined;
   }
@@ -425,6 +445,26 @@ class TelegramClient {
 
   private getMessagesFrom(chatId: string) {
     return this.mockData.messages[chatId].map((message) => createMockedMessage(chatId, message.id, this.mockData));
+  }
+
+  private buildDialogsResponse(dialogs: Api.Dialog[]) {
+    return new Api.messages.Dialogs({
+      dialogs,
+      messages: this.getAllMessages(),
+      chats: this.getChatsAndChannels(),
+      users: this.getUsers(),
+    });
+  }
+
+  private getDialogsForFilter(filter: MockTypes['dialogFilters'][number]) {
+    const includedIds = new Set([...(filter.pinnedPeerIds || []), ...(filter.includePeerIds || [])]);
+    const excludedIds = new Set(filter.excludePeerIds || []);
+
+    return this.getDialogs().filter((dialog) => {
+      const peerId = getDialogPeerId(dialog);
+
+      return Boolean(peerId) && includedIds.has(peerId) && !excludedIds.has(peerId);
+    });
   }
 
   private getAllMessages() {
