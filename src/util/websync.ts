@@ -5,6 +5,7 @@ import {
   DEBUG, IS_MOCKED_CLIENT,
 } from '../config';
 import { IS_TAURI } from './browser/globalEnvironment';
+import { isDemoMode } from './demoMode';
 import { hasStoredSession } from './sessions';
 
 const WEBSYNC_URLS = [
@@ -31,7 +32,7 @@ const saveSync = (authed: boolean) => {
 let lastTimeout: number | undefined;
 
 export const forceWebsync = (authed: boolean) => {
-  if (IS_MOCKED_CLIENT || IS_TAURI) return undefined;
+  if (IS_MOCKED_CLIENT || IS_TAURI || isDemoMode()) return undefined;
   const currentTs = getTs();
 
   const { canRedirect, ts } = JSON.parse(localStorage.getItem(WEBSYNC_KEY) || '{}');
@@ -79,7 +80,7 @@ export function stopWebsync() {
 }
 
 export function startWebsync() {
-  if (DEBUG || IS_TAURI) {
+  if (DEBUG || IS_TAURI || isDemoMode()) {
     return;
   }
 

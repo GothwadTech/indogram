@@ -9,7 +9,7 @@
   text-align: left;
 
   &.folders-sidebar-visible {
-    grid-template-columns: auto auto 1fr;
+    grid-template-columns: auto auto auto 1fr;
   }
 
   @media (min-width: 1276px) {
@@ -29,7 +29,7 @@
 
   @media (min-width: 926px) {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto auto 1fr;
     grid-template-rows: 100%;
   }
 }
@@ -46,6 +46,11 @@
 
 .has-call-header {
   --call-header-height: 2rem;
+
+  #NavRail {
+    height: calc(100% - var(--call-header-height) - 2rem);
+    margin-top: calc(var(--call-header-height) + 1rem);
+  }
 
   #FoldersSidebar {
     height: calc(100% - var(--call-header-height) - 2rem);

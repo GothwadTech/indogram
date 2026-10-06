@@ -21,6 +21,7 @@ export default function createMockedMessage(chatId: string, id: number, mockData
     media,
     reactions,
     replies,
+    fromUserId,
     replyTo = createMockedReplyTo(chatId, id, mockData),
     entities = [new Api.MessageEntityMention({ offset: 0, length: 5 })],
     ...rest
@@ -29,6 +30,7 @@ export default function createMockedMessage(chatId: string, id: number, mockData
   return new Api.Message({
     ...rest,
     id,
+    ...(fromUserId ? { fromId: new Api.PeerUser({ userId: BigInt(fromUserId) }) } : undefined),
     peerId: createMockedTypePeer(chatId, mockData),
     date,
     message,

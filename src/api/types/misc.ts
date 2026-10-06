@@ -26,6 +26,7 @@ export interface ApiInitialArgs {
   webAuthUserId?: string;
   dcId?: number;
   mockScenario?: string;
+  isDemoMode?: boolean;
   shouldAllowHttpTransport?: boolean;
   shouldForceHttpTransport?: boolean;
   shouldDebugExportedSenders?: boolean;

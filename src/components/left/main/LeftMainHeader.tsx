@@ -8,6 +8,7 @@ import type { GlobalState } from '../../../global/types';
 import type { ThemeKey } from '../../../types';
 import { LeftColumnContent, SettingsScreens } from '../../../types';
 
+import { APP_NAME } from '../../../config';
 import {
   selectCanSetPasscode,
   selectCurrentMessageList,
@@ -153,6 +154,20 @@ const LeftMainHeader = ({
     ...(IS_APP && { 'Mod+L': handleLockScreenHotkey }),
   } : undefined), [canSetPasscode]));
 
+  const MoreButton: FC<{ onTrigger: () => void; isOpen?: boolean }> = useMemo(() => {
+    return ({ onTrigger }) => (
+      <Button
+        round
+        size="smaller"
+        color="translucent"
+        onClick={onTrigger}
+        ariaLabel={lang('AriaLabelOpenMenu')}
+      >
+        <Icon name="more" />
+      </Button>
+    );
+  }, [lang]);
+
   const MainButton: FC<{ onTrigger: () => void; isOpen?: boolean }> = useMemo(() => {
     return ({ onTrigger, isOpen }) => (
       <Button
@@ -216,6 +231,10 @@ const LeftMainHeader = ({
 
   const withStoryToggler = !isSearchFocused && !selectedSearchDate && !globalSearchChatId && !areContactsVisible;
 
+  // On phones the chat list header shows the app name instead of a search field,
+  // since search lives in its own bottom navigation tab
+  const isMobileTitleShown = isMobile && hasMenu && !isSearchFocused;
+
   const searchContent = useMemo(() => {
     return (
       <>
@@ -253,40 +272,46 @@ const LeftMainHeader = ({
         data-tauri-drag-region={IS_WITH_WINDOW_BUTTONS ? true : undefined}
       >
         {lang.isRtl && <div className="DropdownMenuFiller" />}
-        <MainMenuDropdown
-          trigger={MainButton}
-          className={buildClassName(
-            hasMenu && isFoldersSidebarShown && !IS_WITH_WINDOW_BUTTONS && !isSearchButton && 'hide-menu-button',
-            isSearchButton && 'forum-search-button',
-          )}
-        />
-        <SearchInput
-          inputId="telegram-search-input"
-          resultsItemSelector=".LeftSearch .ListItem-button"
-          className={buildClassName(
-            (globalSearchChatId || searchDate) ? 'with-picker-item' : undefined,
-            shouldHideSearch && 'SearchInput--hidden',
-            hasMenu && isFoldersSidebarShown && !IS_WITH_WINDOW_BUTTONS && 'SearchInput--no-left-margin',
-          )}
-          value={isClosingSearch ? undefined : (contactsFilter || searchQuery)}
-          focused={isSearchFocused}
-          isLoading={isLoading || connectionStatusPosition === 'minimized'}
-          spinnerColor={connectionStatusPosition === 'minimized' ? 'yellow' : undefined}
-          spinnerBackgroundColor={connectionStatusPosition === 'minimized' && theme === 'light' ? 'light' : undefined}
-          placeholder={searchInputPlaceholder}
-          autoComplete="off"
-          canClose={Boolean(globalSearchChatId || searchDate)}
-          onChange={onSearchQuery}
-          onReset={onReset}
-          onFocus={handleSearchFocus}
-          onSpinnerClick={connectionStatusPosition === 'minimized' ? toggleConnectionStatus : undefined}
-          onEnter={handleSearchEnter}
-        >
-          {searchContent}
-          <StoryToggler
-            canShow={withStoryToggler}
+        {!isMobileTitleShown && (
+          <MainMenuDropdown
+            trigger={MainButton}
+            className={buildClassName(
+              hasMenu && isFoldersSidebarShown && !IS_WITH_WINDOW_BUTTONS && !isSearchButton && 'hide-menu-button',
+              isSearchButton && 'forum-search-button',
+            )}
           />
-        </SearchInput>
+        )}
+        {isMobileTitleShown ? (
+          <h3 className="left-header-title">{APP_NAME}</h3>
+        ) : (
+          <SearchInput
+            inputId="telegram-search-input"
+            resultsItemSelector=".LeftSearch .ListItem-button"
+            className={buildClassName(
+              (globalSearchChatId || searchDate) ? 'with-picker-item' : undefined,
+              shouldHideSearch && 'SearchInput--hidden',
+              hasMenu && isFoldersSidebarShown && !IS_WITH_WINDOW_BUTTONS && 'SearchInput--no-left-margin',
+            )}
+            value={isClosingSearch ? undefined : (contactsFilter || searchQuery)}
+            focused={isSearchFocused}
+            isLoading={isLoading || connectionStatusPosition === 'minimized'}
+            spinnerColor={connectionStatusPosition === 'minimized' ? 'yellow' : undefined}
+            spinnerBackgroundColor={connectionStatusPosition === 'minimized' && theme === 'light' ? 'light' : undefined}
+            placeholder={searchInputPlaceholder}
+            autoComplete="off"
+            canClose={Boolean(globalSearchChatId || searchDate)}
+            onChange={onSearchQuery}
+            onReset={onReset}
+            onFocus={handleSearchFocus}
+            onSpinnerClick={connectionStatusPosition === 'minimized' ? toggleConnectionStatus : undefined}
+            onEnter={handleSearchEnter}
+          >
+            {searchContent}
+            <StoryToggler
+              canShow={withStoryToggler}
+            />
+          </SearchInput>
+        )}
         {isCurrentUserPremium && <StatusButton />}
         {hasPasscode && (
           <Button
@@ -300,6 +325,7 @@ const LeftMainHeader = ({
             iconName="unlock"
           />
         )}
+        {isMobileTitleShown && <MainMenuDropdown trigger={MoreButton} className="mobile-menu-button" />}
         <ShowTransition
           isOpen={connectionStatusPosition === 'overlay'}
           isCustom

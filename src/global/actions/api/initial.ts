@@ -16,6 +16,7 @@ import {
   IS_WEBM_SUPPORTED, MAX_BUFFER_SIZE, PLATFORM_ENV,
 } from '../../../util/browser/windowEnvironment';
 import * as cacheApi from '../../../util/cacheApi';
+import { isDemoMode, setDemoMode } from '../../../util/demoMode';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
 import {
   ACCOUNT_SLOT, getAccountsInfo, getAccountSlotUrl, getFirstLoggedInAccountSlot,
@@ -106,6 +107,7 @@ addActionHandler('initApi', async (global, actions): Promise<void> => {
       webAuthUserId: token ? request!.userId : undefined,
       dcId: token ? request!.dcId : undefined,
       mockScenario: initialLocationHash?.mockScenario,
+      isDemoMode: isDemoMode(),
       shouldAllowHttpTransport,
       shouldForceHttpTransport,
       shouldDebugExportedSenders,
@@ -242,6 +244,8 @@ addActionHandler('signOut', async (global, actions, payload): Promise<void> => {
   try {
     resetInitialLocationHash();
     resetLocationHash();
+    // Signing out of the demo returns to the login screen instead of restarting the demo
+    setDemoMode(false);
     await unsubscribe();
     await Promise.race([callApi('destroy'), pause(API_DESTROY_TIMEOUT_MS)]);
     await forceWebsync(false);

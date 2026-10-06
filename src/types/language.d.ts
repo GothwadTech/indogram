@@ -168,6 +168,7 @@ export interface LangPair {
   'LoginQRHelp3': undefined;
   'LoginQRCancel': undefined;
   'LoginPasskey': undefined;
+  'LoginDemo': undefined;
   'YourName': undefined;
   'LoginRegisterDesc': undefined;
   'LoginRegisterFirstNamePlaceholder': undefined;

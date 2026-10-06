@@ -30,6 +30,7 @@ import usePrevious from '../../hooks/usePrevious';
 import { useStateRef } from '../../hooks/useStateRef';
 import useSyncEffect from '../../hooks/useSyncEffect';
 
+import BottomNav from '../main/BottomNav';
 import Transition from '../ui/Transition';
 import ArchivedChats from './ArchivedChats.async';
 import LeftMain from './main/LeftMain';
@@ -575,20 +576,22 @@ function LeftColumn({
   }
 
   return (
-    <Transition
-      ref={ref}
-      name={resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
-      renderCount={RENDER_COUNT}
-      activeKey={contentType}
-      shouldCleanup
-      cleanupExceptionKey={ContentType.Main}
-      shouldWrap
-      wrapExceptionKey={ContentType.Main}
-      id="LeftColumn"
-      withSwipeControl
-    >
-      {renderContent}
-    </Transition>
+    <div id="LeftColumn">
+      <Transition
+        ref={ref}
+        name={resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
+        renderCount={RENDER_COUNT}
+        activeKey={contentType}
+        shouldCleanup
+        cleanupExceptionKey={ContentType.Main}
+        shouldWrap
+        wrapExceptionKey={ContentType.Main}
+        withSwipeControl
+      >
+        {renderContent}
+      </Transition>
+      <BottomNav />
+    </div>
   );
 }
 

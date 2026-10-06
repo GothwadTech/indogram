@@ -26,6 +26,7 @@ import useMultiaccountInfo from '../../hooks/useMultiaccountInfo';
 import AnimatedIcon from '../common/AnimatedIcon';
 import Button from '../ui/Button';
 import Loading from '../ui/Loading';
+import DemoLoginButton from './DemoLoginButton';
 
 type StateProps = {
   auth: GlobalState['auth'];
@@ -186,6 +187,7 @@ const AuthCode = ({
             {continueText}
           </Button>
         )}
+        <DemoLoginButton />
       </div>
     </div>
   );

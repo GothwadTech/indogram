@@ -13,6 +13,7 @@ import { broadcastPasscodeState, requestDekFromOtherTabs } from './passcode/chan
 import { requestPasscodeNavigationDek } from './passcode/navigation';
 import { resetSessionStore } from './passcode/sessionStore';
 import { purgePasscodeCaches } from './cacheApi';
+import { isDemoMode } from './demoMode';
 import { cloneDeep } from './iteratees';
 import { ACCOUNT_SLOT } from './multiaccount';
 import { unsubscribeLocally } from './notifications';
@@ -45,7 +46,7 @@ export async function initGlobal(force: boolean = false, prevGlobal?: GlobalStat
   const initial = cloneDeep(INITIAL_GLOBAL_STATE);
   const cache = await loadCache(initial);
   let global = cache || initial;
-  if (IS_MOCKED_CLIENT) global.auth.state = 'authorizationStateReady';
+  if (IS_MOCKED_CLIENT || isDemoMode()) global.auth.state = 'authorizationStateReady';
 
   global = await applyPasscodeStateOnBoot(global);
 

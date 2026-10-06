@@ -200,6 +200,7 @@
 "LoginQRHelp3" = "Point your phone at this screen to confirm login";
 "LoginQRCancel" = "Log in by phone number";
 "LoginPasskey" = "Log in with Passkey";
+"LoginDemo" = "Try Demo";
 "YourName" = "Your Name";
 "LoginRegisterDesc" = "Enter your name and add a profile photo.";
 "LoginRegisterFirstNamePlaceholder" = "First Name";

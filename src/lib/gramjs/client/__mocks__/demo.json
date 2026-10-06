@@ -1,0 +1,532 @@
+{
+  "appConfig": {
+    "emojies_sounds": {},
+    "emojies_send_dice": [],
+    "emojies_send_dice_success": {},
+    "reactions_uniq_max": 11,
+    "message_length_limit_default": 4096,
+    "message_length_limit_premium": 4096,
+    "caption_length_limit_default": 1024,
+    "caption_length_limit_premium": 1024,
+    "dialog_filters_limit_default": 10,
+    "dialog_filters_limit_premium": 20,
+    "dialogs_pinned_limit_default": 5,
+    "dialogs_pinned_limit_premium": 10,
+    "dialog_filters_chats_limit_default": 100,
+    "dialog_filters_chats_limit_premium": 200,
+    "about_length_limit_default": 70,
+    "about_length_limit_premium": 140,
+    "upload_max_fileparts_default": 4000,
+    "upload_max_fileparts_premium": 8000,
+    "chat_read_mark_size_threshold": 50,
+    "autologin_domains": [],
+    "url_auth_domains": [],
+    "whitelisted_domains": [],
+    "premium_purchase_blocked": true,
+    "giveaway_gifts_purchase_available": false,
+    "channel_revenue_withdrawal_enabled": false,
+    "stars_gifts_enabled": true,
+    "stories_pinned_to_top_count_max": 3,
+    "story_viewers_expire_period": 86400,
+    "new_noncontact_peers_require_premium_without_ownpremium": false
+  },
+  "users": [
+    {
+      "id": "1",
+      "self": true,
+      "firstName": "Demo",
+      "lastName": "User",
+      "username": "demo_user",
+      "phone": "9999999999"
+    },
+    {
+      "id": "2",
+      "firstName": "Aarav",
+      "lastName": "Sharma",
+      "username": "aarav_sharma",
+      "phone": "9812345678"
+    },
+    {
+      "id": "3",
+      "firstName": "Priya",
+      "lastName": "Verma",
+      "username": "priya_v",
+      "phone": "9823456781"
+    },
+    {
+      "id": "4",
+      "firstName": "Rahul",
+      "lastName": "Mehta",
+      "username": "rahulmehta",
+      "phone": "9834567812",
+      "premium": true
+    },
+    {
+      "id": "5",
+      "firstName": "Sana",
+      "lastName": "Khan",
+      "username": "sanakhan",
+      "phone": "9845678123"
+    },
+    {
+      "id": "6",
+      "firstName": "Vikram",
+      "lastName": "Rao",
+      "username": "vikramrao",
+      "phone": "9856781234"
+    },
+    {
+      "id": "7",
+      "firstName": "Neha",
+      "lastName": "Gupta",
+      "username": "nehagupta",
+      "phone": "9867812345"
+    },
+    {
+      "id": "8",
+      "firstName": "Karan",
+      "lastName": "Bhatt",
+      "username": "karan_b",
+      "phone": "9100000008",
+      "accessHash": 8
+    }
+  ],
+  "chats": [
+    {
+      "id": "20",
+      "title": "Indogram Team",
+      "participantsCount": 7
+    },
+    {
+      "id": "21",
+      "title": "Weekend Trip",
+      "participantsCount": 5
+    }
+  ],
+  "channels": [
+    {
+      "id": "30",
+      "title": "Indogram News",
+      "verified": true
+    },
+    {
+      "id": "31",
+      "title": "Design Digest"
+    }
+  ],
+  "dialogs": {
+    "active": [
+      {
+        "id": "2",
+        "topMessage": 15,
+        "readInboxMaxId": 12,
+        "readOutboxMaxId": 15,
+        "unreadCount": 2
+      },
+      {
+        "id": "20",
+        "topMessage": 75,
+        "readInboxMaxId": 74,
+        "readOutboxMaxId": 73,
+        "unreadCount": 0
+      },
+      {
+        "id": "4",
+        "topMessage": 32,
+        "readInboxMaxId": 31,
+        "readOutboxMaxId": 31,
+        "unreadCount": 1
+      },
+      {
+        "id": "30",
+        "topMessage": 92,
+        "readInboxMaxId": 91,
+        "readOutboxMaxId": 0,
+        "unreadCount": 1
+      },
+      {
+        "id": "3",
+        "topMessage": 22,
+        "readInboxMaxId": 22,
+        "readOutboxMaxId": 21,
+        "unreadCount": 0
+      },
+      {
+        "id": "21",
+        "topMessage": 82,
+        "readInboxMaxId": 81,
+        "readOutboxMaxId": 82,
+        "unreadCount": 0
+      },
+      {
+        "id": "1",
+        "topMessage": 2,
+        "readInboxMaxId": 2,
+        "readOutboxMaxId": 2,
+        "unreadCount": 0
+      },
+      {
+        "id": "5",
+        "topMessage": 41,
+        "readInboxMaxId": 41,
+        "readOutboxMaxId": 41,
+        "unreadCount": 0
+      },
+      {
+        "id": "6",
+        "topMessage": 51,
+        "readInboxMaxId": 51,
+        "readOutboxMaxId": 51,
+        "unreadCount": 0
+      },
+      {
+        "id": "7",
+        "topMessage": 61,
+        "readInboxMaxId": 61,
+        "readOutboxMaxId": 61,
+        "unreadCount": 0
+      }
+    ],
+    "archived": [
+      {
+        "id": "31",
+        "unreadCount": 0,
+        "topMessage": 3
+      },
+      {
+        "id": "8",
+        "unreadCount": 1,
+        "topMessage": 2
+      }
+    ]
+  },
+  "messages": {
+    "1": [
+      {
+        "id": 1,
+        "date": 1791152046,
+        "message": "Demo notes live here.",
+        "entities": [],
+        "out": true
+      },
+      {
+        "id": 2,
+        "date": 1791166446,
+        "message": "Login screen pe Try Demo button dabao.",
+        "entities": [],
+        "out": true
+      }
+    ],
+    "2": [
+      {
+        "id": 10,
+        "date": 1791176046,
+        "message": "Hey! Naya UI kaisa laga?",
+        "entities": [],
+        "fromUserId": "2"
+      },
+      {
+        "id": 11,
+        "date": 1791177246,
+        "message": "Header aur bottom nav dono add ho gaye hain",
+        "entities": [],
+        "out": true
+      },
+      {
+        "id": 12,
+        "date": 1791179046,
+        "message": "Search tab bottom nav me shift ho gaya hai",
+        "entities": [],
+        "out": true
+      },
+      {
+        "id": 13,
+        "date": 1791254346,
+        "message": "Desktop pe sidebar rail bhi dikh raha hai 👍",
+        "entities": [],
+        "fromUserId": "2"
+      },
+      {
+        "id": 14,
+        "date": 1791254526,
+        "message": "Bilkul WhatsApp jaisa lag raha hai!",
+        "entities": [],
+        "fromUserId": "2"
+      },
+      {
+        "id": 15,
+        "date": 1791254646,
+        "message": "Perfect, aur kuch polish chahiye to batao",
+        "entities": [],
+        "out": true
+      }
+    ],
+    "3": [
+      {
+        "id": 20,
+        "date": 1791128046,
+        "message": "Kal ki meeting ka time confirm kar do",
+        "entities": [],
+        "fromUserId": "3"
+      },
+      {
+        "id": 21,
+        "date": 1791129246,
+        "message": "5 baje rakhte hain",
+        "entities": [],
+        "out": true
+      },
+      {
+        "id": 22,
+        "date": 1791224046,
+        "message": "Chalo theek hai 🙂",
+        "entities": [],
+        "fromUserId": "3"
+      }
+    ],
+    "4": [
+      {
+        "id": 30,
+        "date": 1791236046,
+        "message": "Iska screenshot bhej dena",
+        "entities": [],
+        "fromUserId": "4"
+      },
+      {
+        "id": 31,
+        "date": 1791236646,
+        "message": "Thodi der me bhejta hun",
+        "entities": [],
+        "out": true
+      },
+      {
+        "id": 32,
+        "date": 1791252846,
+        "message": "Aur margin thoda kam karo mobile pe",
+        "entities": [],
+        "fromUserId": "4"
+      }
+    ],
+    "5": [
+      {
+        "id": 40,
+        "date": 1791116046,
+        "message": "Happy birthday! 🎉",
+        "entities": [],
+        "fromUserId": "5"
+      },
+      {
+        "id": 41,
+        "date": 1791119646,
+        "message": "Thank you Sana!",
+        "entities": [],
+        "out": true
+      }
+    ],
+    "6": [
+      {
+        "id": 50,
+        "date": 1791166446,
+        "message": "Naya build deploy ho gaya",
+        "entities": [],
+        "fromUserId": "6"
+      },
+      {
+        "id": 51,
+        "date": 1791170046,
+        "message": "Great, check karta hun",
+        "entities": [],
+        "out": true
+      }
+    ],
+    "7": [
+      {
+        "id": 60,
+        "date": 1791188046,
+        "message": "Design files share kar di hain",
+        "entities": [],
+        "fromUserId": "7"
+      },
+      {
+        "id": 61,
+        "date": 1791191646,
+        "message": "Mil gayi, thanks!",
+        "entities": [],
+        "out": true
+      }
+    ],
+    "20": [
+      {
+        "id": 70,
+        "date": 1791152046,
+        "message": "Bottom nav ke icons final kar liye?",
+        "entities": [],
+        "fromUserId": "3"
+      },
+      {
+        "id": 71,
+        "date": 1791155046,
+        "message": "Haan, Chats / Search / Contacts / Settings",
+        "entities": [],
+        "out": true
+      },
+      {
+        "id": 72,
+        "date": 1791158046,
+        "message": "Search header se hata diya, ab bottom nav me hai",
+        "entities": [],
+        "fromUserId": "4"
+      },
+      {
+        "id": 73,
+        "date": 1791245646,
+        "message": "Desktop rail me labels bhi add kar diye",
+        "entities": [],
+        "out": true
+      },
+      {
+        "id": 74,
+        "date": 1791248046,
+        "message": "🔥🔥",
+        "entities": [],
+        "fromUserId": "6"
+      },
+      {
+        "id": 75,
+        "date": 1791257646,
+        "message": "Demo mode test kar raha hun, mast lag raha hai",
+        "entities": [],
+        "fromUserId": "2"
+      }
+    ],
+    "21": [
+      {
+        "id": 80,
+        "date": 1791238446,
+        "message": "Trip plan final?",
+        "entities": [],
+        "fromUserId": "5"
+      },
+      {
+        "id": 81,
+        "date": 1791242046,
+        "message": "Haan, Saturday morning nikalte hain",
+        "entities": [],
+        "fromUserId": "7"
+      },
+      {
+        "id": 82,
+        "date": 1791245646,
+        "message": "Main cab book kar deta hun",
+        "entities": [],
+        "out": true
+      }
+    ],
+    "30": [
+      {
+        "id": 90,
+        "date": 1791227646,
+        "message": "Indogram 1.0 beta live hai 🎉",
+        "entities": []
+      },
+      {
+        "id": 91,
+        "date": 1791231246,
+        "message": "Naye navigation ke saath: mobile bottom tabs aur desktop sidebar",
+        "entities": []
+      },
+      {
+        "id": 92,
+        "date": 1791252846,
+        "message": "Feedback bhejte raho",
+        "entities": []
+      }
+    ],
+    "31": [
+      {
+        "id": 100,
+        "date": 1791216846,
+        "message": "Icons: filled + outline pairs use karo",
+        "entities": []
+      },
+      {
+        "id": 101,
+        "date": 1791220446,
+        "message": "Spacing ko 4px grid pe rakho",
+        "entities": []
+      }
+    ],
+    "8": [
+      {
+        "id": 1,
+        "out": false,
+        "fromUserId": "8",
+        "message": "Purane project ki files bhej do",
+        "date": 1666900000
+      },
+      {
+        "id": 2,
+        "out": true,
+        "message": "Bhej diya, drive link check karo",
+        "date": 1666900100
+      }
+    ]
+  },
+  "availableReactions": [
+    {
+      "reaction": {
+        "emoticon": "👍"
+      },
+      "title": "Like",
+      "staticIconId": 1,
+      "animationId": 2,
+      "effectId": 4
+    },
+    {
+      "reaction": {
+        "emoticon": "❤"
+      },
+      "title": "Love",
+      "staticIconId": 1,
+      "animationId": 3,
+      "effectId": 4
+    }
+  ],
+  "dialogFilters": [
+    {
+      "id": 2,
+      "title": "Work",
+      "pinnedPeerIds": [
+        "20"
+      ],
+      "includePeerIds": [
+        "20",
+        "30"
+      ],
+      "excludePeerIds": []
+    }
+  ],
+  "documents": [
+    {
+      "id": 1,
+      "url": "lock.png",
+      "mimeType": "image/png"
+    },
+    {
+      "id": 2,
+      "url": "TestLottie1.tgs",
+      "mimeType": "application/x-tgsticker"
+    },
+    {
+      "id": 3,
+      "url": "TestLottie2.tgs",
+      "mimeType": "application/x-tgsticker"
+    },
+    {
+      "id": 4,
+      "url": "TestLottie3.tgs",
+      "mimeType": "application/x-tgsticker"
+    }
+  ],
+  "topPeers": []
+}
