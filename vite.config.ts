@@ -87,8 +87,8 @@ export default defineConfig(({ mode }): UserConfig => {
   const manifest = isProductionApp ? 'site.webmanifest' : 'site_dev.webmanifest';
   const csp = buildCsp(appEnv);
   const isDevelopmentMode = mode === 'development';
-  const telegramApiId = env.TELEGRAM_API_ID || '';
-  const telegramApiHash = env.TELEGRAM_API_HASH || '';
+  let telegramApiId = env.TELEGRAM_API_ID || '';
+  let telegramApiHash = env.TELEGRAM_API_HASH || '';
   const workerReportBundles: OutputBundle[] = [];
   const plugins: PluginOption[] = [
     buildGitInfoPlugin({
@@ -168,7 +168,11 @@ export default defineConfig(({ mode }): UserConfig => {
   const shouldCollectWorkerReportBundles = bundleStatsVisualizerValue === '1' || bundleStatsValue === '1';
 
   if (appEnv !== 'test' && (!telegramApiId || !telegramApiHash)) {
-    throw new Error('Missing required Telegram API credentials');
+    // For Cloudflare Pages / first-time deploys without env vars, warn and use placeholder
+    // so `npm run build` doesn't fail. Real login will still require valid credentials from https://my.telegram.org
+    console.warn('[vite] WARNING: Missing TELEGRAM_API_ID / TELEGRAM_API_HASH — using placeholder for build. Set them in Cloudflare Pages > Settings > Environment variables for production login to work.');
+    telegramApiId = telegramApiId || '000000';
+    telegramApiHash = telegramApiHash || '00000000000000000000000000000000';
   }
 
   setViteEnv({
