@@ -7,4 +7,11 @@
     flex-shrink: 0;
     margin-inline: var(--chat-list-inline-inset);
   }
+
+  .tab {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0.5rem;
+    font-size: 0.8125rem;
+  }
 }

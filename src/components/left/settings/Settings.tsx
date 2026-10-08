@@ -161,7 +161,6 @@ export type OwnProps = {
   foldersDispatch: FolderEditDispatch;
   animationLevel: AnimationLevel;
   shouldSkipTransition?: boolean;
-  hasProfileBackground?: boolean;
   onReset: (forceReturnToChatList?: true | Event) => void;
 };
 
@@ -173,7 +172,6 @@ const Settings = ({
   onReset,
   animationLevel,
   shouldSkipTransition,
-  hasProfileBackground,
 }: OwnProps) => {
   const { closeShareChatFolderModal, openSettingsScreen } = getActions();
 
@@ -535,7 +533,6 @@ const Settings = ({
           currentScreen={currentScreen}
           onReset={handleReset}
           editedFolderId={foldersState.folderId}
-          hasProfileBackground={hasProfileBackground}
         />
         {renderCurrentSectionContent(isScreenActive, activeKey)}
       </>

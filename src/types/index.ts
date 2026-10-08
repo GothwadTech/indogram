@@ -318,6 +318,7 @@ export enum LeftColumnContent {
   NewChannelStep2,
   NewGroupStep1,
   NewGroupStep2,
+  Stories,
 }
 
 export enum GlobalSearchContent {
@@ -385,6 +386,7 @@ export enum StoryViewerOrigin {
   MiddleHeaderAvatar,
   ChatList,
   SearchResult,
+  StoriesTab,
 }
 
 export type AudioVariant = 'inline' | 'sharedMedia' | 'search' | 'attachment' | 'oneTimeModal';

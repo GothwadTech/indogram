@@ -227,6 +227,9 @@ function getNodes(origin: StoryViewerOrigin, userId: string) {
     case StoryViewerOrigin.SearchResult:
       containerSelector = '#LeftColumn .LeftSearch--container';
       break;
+    case StoryViewerOrigin.StoriesTab:
+      containerSelector = '#stories-panel';
+      break;
   }
 
   const container = document.querySelector<HTMLElement>(containerSelector)!;

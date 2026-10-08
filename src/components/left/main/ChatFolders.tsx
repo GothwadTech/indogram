@@ -49,8 +49,6 @@ type StateProps = {
   maxFolders: number;
   maxChatLists: number;
   maxFolderInvites: number;
-  hasArchivedChats?: boolean;
-  hasArchivedStories?: boolean;
   archiveSettings: GlobalState['archiveSettings'];
   isStoryRibbonShown?: boolean;
 };
@@ -71,8 +69,6 @@ const ChatFolders = ({
   maxChatLists,
   folderInvitesById,
   maxFolderInvites,
-  hasArchivedChats,
-  hasArchivedStories,
   archiveSettings,
   isStoryRibbonShown,
   isFoldersSidebarShown,
@@ -237,23 +233,24 @@ const ChatFolders = ({
   });
 
   function renderCurrentTab(isActive: boolean) {
+    const isArchived = chatTypeFilter === 'archived';
     const activeFolder = Object.values(chatFoldersById)
-      .find(({ id }) => id === folderTabs![activeChatFolder].id);
+      .find(({ id }) => id === folderTabs?.[activeChatFolder]?.id);
     const isFolder = activeFolder && !isInAllChatsFolder;
 
     return (
       <ChatList
-        folderType={isFolder ? 'folder' : 'all'}
-        folderId={isFolder ? activeFolder.id : undefined}
+        key={isArchived ? 'archived' : 'active'}
+        folderType={isArchived ? 'archived' : isFolder ? 'folder' : 'all'}
+        folderId={!isArchived && isFolder ? activeFolder.id : undefined}
         isActive={isActive}
         isForumPanelOpen={isForumPanelOpen}
         foldersDispatch={foldersDispatch}
         isMainList
-        canDisplayArchive={(hasArchivedChats || hasArchivedStories) && !archiveSettings.isHidden}
         archiveSettings={archiveSettings}
         isFoldersSidebarShown={isFoldersSidebarShown}
         isStoryRibbonShown={isStoryRibbonShown}
-        chatTypeFilter={chatTypeFilter}
+        chatTypeFilter={isArchived ? 'all' : chatTypeFilter}
         withTags
         onScroll={handleScroll}
       />
@@ -315,16 +312,6 @@ export default memo(withGlobal<OwnProps>(
         orderedIds: orderedFolderIds,
         invites: folderInvitesById,
       },
-      chats: {
-        listIds: {
-          archived,
-        },
-      },
-      stories: {
-        orderedPeerIds: {
-          archived: archivedStories,
-        },
-      },
       currentUserId,
       archiveSettings,
     } = global;
@@ -340,8 +327,6 @@ export default memo(withGlobal<OwnProps>(
       currentUserId,
       animationLevel,
       shouldSkipHistoryAnimations,
-      hasArchivedChats: Boolean(archived?.length),
-      hasArchivedStories: Boolean(archivedStories?.length),
       maxFolders: selectCurrentLimit(global, 'dialogFilters'),
       maxFolderInvites: selectCurrentLimit(global, 'chatlistInvites'),
       maxChatLists: selectCurrentLimit(global, 'chatlistJoined'),

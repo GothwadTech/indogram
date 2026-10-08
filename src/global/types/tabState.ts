@@ -315,6 +315,14 @@ export type TabState = {
     settingsScreen: SettingsScreens;
   };
 
+  callHistory?: {
+    messages?: ApiMessage[];
+    nextOffsetId?: number;
+    isLoading?: boolean;
+    isFullyLoaded?: boolean;
+    hasError?: boolean;
+  };
+
   globalSearch: {
     query?: string;
     minDate?: number;

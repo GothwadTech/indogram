@@ -486,6 +486,10 @@ export interface ActionPayloads {
   setGlobalSearchQuery: {
     query?: string;
   } & WithTabId;
+  loadCallHistory: {
+    shouldReload?: boolean;
+    tabId?: number;
+  };
   searchMessagesGlobal: {
     type: ApiGlobalMessageSearchType;
     context?: ApiMessageSearchContext;

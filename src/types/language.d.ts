@@ -2396,6 +2396,14 @@ export interface LangPair {
   'AutoDeleteBadgeWeeks': undefined;
   'AutoDeleteBadgeMonths': undefined;
   'AutoDeleteBadgeYears': undefined;
+  'Calls': undefined;
+  'CallsRecent': undefined;
+  'SearchCalls': undefined;
+  'CallHistoryEmpty': undefined;
+  'CallHistoryEmptyInfo': undefined;
+  'CallHistoryLoadError': undefined;
+  'CallHistoryNoResults': undefined;
+  'SearchSettings': undefined;
   'SettingsAccount': undefined;
   'SettingsAccountDesc': undefined;
   'SettingsGeneralDesc': undefined;
@@ -2439,6 +2447,23 @@ export interface LangPair {
   'RichButtonCenter': undefined;
   'RichButtonRight': undefined;
   'RichEditorButtonCopyText': undefined;
+  'Stories': undefined;
+  'SearchStories': undefined;
+  'SearchPosts': undefined;
+  'StoriesRecentUpdates': undefined;
+  'StoriesEmpty': undefined;
+  'StoriesEmptyInfo': undefined;
+  'StoriesNoResults': undefined;
+  'StoriesLoadError': undefined;
+  'StoriesMyProfile': undefined;
+  'PostsRecentUpdates': undefined;
+  'PostsChannelInfo': undefined;
+  'PostsEmpty': undefined;
+  'PostsEmptyInfo': undefined;
+  'PostsNoResults': undefined;
+  'ViewPost': undefined;
+  'ArchivedChatsEmpty': undefined;
+  'ArchivedChatsEmptyInfo': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {

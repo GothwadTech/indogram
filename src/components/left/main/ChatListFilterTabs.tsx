@@ -12,15 +12,16 @@ import TabList from '../../ui/TabList';
 
 import styles from './ChatListFilterTabs.module.scss';
 
-export type ChatListFilter = 'all' | 'chats' | 'channels' | 'groups';
+export type ChatListFilter = 'all' | 'chats' | 'channels' | 'groups' | 'archived';
 
-export const CHAT_LIST_FILTERS: readonly ChatListFilter[] = ['all', 'chats', 'channels', 'groups'];
+export const CHAT_LIST_FILTERS: readonly ChatListFilter[] = ['all', 'chats', 'channels', 'groups', 'archived'];
 
 const FILTER_LANG_KEYS: Record<ChatListFilter, RegularLangKey> = {
   all: 'FilterAllChatsShort',
   chats: 'FilterChats',
   channels: 'FilterChannels',
   groups: 'FilterGroups',
+  archived: 'FilterArchived',
 };
 
 type OwnProps = {
@@ -55,6 +56,7 @@ const ChatListFilterTabs = ({
         tabs={tabs}
         activeTab={activeTab}
         withFadeMask
+        tabClassName={styles.tab}
         onSwitchTab={handleSwitchTab}
       />
     </div>

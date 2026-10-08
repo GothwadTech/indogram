@@ -1,0 +1,217 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-background);
+}
+
+.header {
+  padding-inline: 1rem;
+}
+
+.heading {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.controls {
+  flex-shrink: 0;
+  padding: 0.5rem 1rem 0.75rem;
+}
+
+.searchInput {
+  border: 1px solid var(--color-borders-alternate);
+  border-radius: 0.75rem;
+  background-color: var(--color-background-secondary);
+
+  :global(.form-control) {
+    height: 2.375rem;
+    font-size: 0.8125rem;
+  }
+
+  :global(.icon-container-left) {
+    width: 1rem;
+  }
+
+  :global(.search-icon) {
+    font-size: 1rem;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+
+  margin-top: 0.75rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-borders-alternate);
+  border-radius: 0.75rem;
+
+  background-color: var(--color-background-secondary);
+}
+
+.tab {
+  cursor: var(--custom-cursor, pointer);
+
+  flex: 1;
+
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+
+  background: none;
+
+  transition: color 150ms, background-color 150ms;
+
+  &:hover {
+    background-color: var(--color-chat-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.activeTab,
+.activeTab:hover {
+  color: var(--color-white);
+  background-color: var(--color-primary);
+}
+
+.content {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+
+  :global(.chat-list) {
+    height: 100%;
+    padding-bottom: 5rem;
+  }
+
+  :global(.contact-list-item) {
+    margin-inline: 0.5rem;
+  }
+}
+
+.contactActions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.callButton {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.historyList {
+  overflow-y: auto;
+  height: 100%;
+  padding-bottom: 1rem;
+}
+
+.historyRow {
+  border-bottom: 1px solid var(--color-borders-alternate);
+}
+
+.historyRow .historyButton {
+  gap: 0.75rem;
+  padding-block: 0.625rem;
+  border-radius: 0;
+}
+
+.callDetails {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+
+  min-width: 0;
+}
+
+.callName,
+.callType,
+.callDate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.callName {
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25rem;
+}
+
+.callMeta {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--color-text-secondary);
+}
+
+.direction {
+  transform: rotate(-45deg);
+  flex-shrink: 0;
+  font-size: 0.9375rem;
+  color: var(--color-primary);
+}
+
+.incoming {
+  transform: rotate(135deg);
+  color: var(--color-text-green);
+}
+
+.missedCall {
+  .callName,
+  .direction {
+    color: var(--color-error);
+  }
+}
+
+.callDate {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+
+  padding: 3rem 1.5rem;
+
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.emptyIcon {
+  font-size: 2.5rem;
+  color: var(--color-primary);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.emptyDescription {
+  max-width: 18rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

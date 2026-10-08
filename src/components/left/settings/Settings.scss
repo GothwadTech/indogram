@@ -53,6 +53,15 @@
   justify-content: space-between;
 }
 
+.settings-profile-header {
+  padding-inline-start: 1rem;
+}
+
+.settings-profile-title {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
 .settings-more-menu {
   .bubble {
     width: auto;

@@ -1,5 +1,6 @@
 import type { MockTypes } from './MockTypes';
 
+import { ARCHIVED_FOLDER_ID } from '../../../../config';
 import Api from '../../tl/api';
 import createMockedTypePeer from './createMockedTypePeer';
 
@@ -20,6 +21,7 @@ export default function createMockedDialog(id: string, mockData: MockTypes): Api
 
   return new Api.Dialog({
     peer: createMockedTypePeer(id, mockData),
+    folderId: mockData.dialogs.archived.some((item) => item.id === id) ? ARCHIVED_FOLDER_ID : undefined,
     topMessage,
     readInboxMaxId,
     readOutboxMaxId,

@@ -89,6 +89,15 @@ export type MockTypes = {
   documents: MockDocument[];
   dialogFilters: MockDialogFilter[];
   topPeers: string[];
+  callHistory?: {
+    id: number;
+    userId: string;
+    date: number;
+    isOutgoing?: true;
+    isVideo?: true;
+    duration?: number;
+    reason?: 'missed' | 'busy';
+  }[];
 };
 
 export const MOCK_STARTING_DATE = 1_66_69_69_420;
