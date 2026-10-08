@@ -1,0 +1,10 @@
+@layer component.chatListFilterTabs {
+  .root {
+    --fade-mask-height: 2rem;
+
+    position: relative;
+    z-index: 11;
+    flex-shrink: 0;
+    margin-inline: var(--chat-list-inline-inset);
+  }
+}
