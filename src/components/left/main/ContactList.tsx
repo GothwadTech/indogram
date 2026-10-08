@@ -1,5 +1,4 @@
-import type { FC } from '../../../lib/teact/teact';
-import { memo, useCallback, useMemo } from '../../../lib/teact/teact';
+import { memo, useCallback, useEffect, useMemo } from '../../../lib/teact/teact';
 import { getActions, withGlobal } from '../../../global';
 
 import type { ApiUser, ApiUserStatus } from '../../../api/types';
@@ -7,50 +6,57 @@ import { StoryViewerOrigin } from '../../../types';
 
 import { sortUserIds } from '../../../global/helpers';
 import { filterPeersByQuery } from '../../../global/helpers/peers';
+import { ARE_CALLS_SUPPORTED } from '../../../util/browser/windowEnvironment';
+import stopEvent from '../../../util/stopEvent';
 
 import useAppLayout from '../../../hooks/useAppLayout';
-import useHistoryBack from '../../../hooks/useHistoryBack';
 import useInfiniteScroll from '../../../hooks/useInfiniteScroll';
-import useOldLang from '../../../hooks/useOldLang';
+import useLang from '../../../hooks/useLang';
 
 import PrivateChatInfo from '../../common/PrivateChatInfo';
+import Button from '../../ui/Button';
 import FloatingActionButton from '../../ui/FloatingActionButton';
 import InfiniteScroll from '../../ui/InfiniteScroll';
 import ListItem from '../../ui/ListItem';
 import Loading from '../../ui/Loading';
 
+import styles from './Calls.module.scss';
+
 export type OwnProps = {
   filter: string;
   isActive: boolean;
-  onReset: () => void;
+  withCallButtons?: boolean;
 };
 
 type StateProps = {
   usersById: Record<string, ApiUser>;
   userStatusesById: Record<string, ApiUserStatus>;
   contactIds?: string[];
+  currentUserId?: string;
 };
 
-const ContactList: FC<OwnProps & StateProps> = ({
+const ContactList = ({
   isActive,
   filter,
   usersById,
   userStatusesById,
   contactIds,
-  onReset,
-}) => {
+  currentUserId,
+  withCallButtons,
+}: OwnProps & StateProps) => {
   const {
     openChat,
+    loadContactList,
     openNewContactDialog,
+    requestMasterAndRequestCall,
   } = getActions();
 
-  const lang = useOldLang();
+  const lang = useLang();
   const { isMobile } = useAppLayout();
 
-  useHistoryBack({
-    isActive,
-    onBack: onReset,
-  });
+  useEffect(() => {
+    if (isActive && currentUserId) loadContactList();
+  }, [isActive, currentUserId]);
 
   const handleClick = useCallback((id: string) => {
     openChat({ id, shouldReplaceHistory: true });
@@ -76,6 +82,36 @@ const ContactList: FC<OwnProps & StateProps> = ({
             key={id}
             className="chat-item-clickable contact-list-item"
             onClick={() => handleClick(id)}
+            rightElement={withCallButtons && usersById[id]?.type === 'userTypeRegular' && !usersById[id]?.isSelf ? (
+              <div className={styles.contactActions}>
+                <Button
+                  round
+                  size="smaller"
+                  color="translucent"
+                  className={styles.callButton}
+                  iconName="phone"
+                  ariaLabel={lang('Call')}
+                  disabled={!ARE_CALLS_SUPPORTED}
+                  noFastClick
+                  shouldStopPropagation
+                  onMouseDown={stopEvent}
+                  onClick={() => requestMasterAndRequestCall({ userId: id })}
+                />
+                <Button
+                  round
+                  size="smaller"
+                  color="translucent"
+                  className={styles.callButton}
+                  iconName="video-outlined"
+                  ariaLabel={lang('VideoCall')}
+                  disabled={!ARE_CALLS_SUPPORTED}
+                  noFastClick
+                  shouldStopPropagation
+                  onMouseDown={stopEvent}
+                  onClick={() => requestMasterAndRequestCall({ userId: id, isVideo: true })}
+                />
+              </div>
+            ) : undefined}
           >
             <PrivateChatInfo
               userId={id}
@@ -89,7 +125,7 @@ const ContactList: FC<OwnProps & StateProps> = ({
         ))
       ) : viewportIds && !viewportIds.length ? (
         <p className="no-results" key="no-results" dir="auto">
-          {filter.length ? 'No contacts matched your search.' : 'Contact list is empty.'}
+          {lang('NoContactsFound')}
         </p>
       ) : (
         <Loading key="loading" />
@@ -114,6 +150,7 @@ export default memo(withGlobal<OwnProps>(
       usersById,
       userStatusesById,
       contactIds,
+      currentUserId: global.currentUserId,
     };
   },
 )(ContactList));

@@ -12,6 +12,7 @@ import {
   buildApiGroupCallParticipant, buildApiPhoneCallConfig, buildCallProtocol,
   buildPhoneCall,
 } from '../apiBuilders/calls';
+import { buildApiMessage } from '../apiBuilders/messages';
 import {
   buildInputGroupCall, buildInputPeer, buildInputPhoneCall, buildInputUser, DEFAULT_PRIMITIVES,
 } from '../gramjsBuilders';
@@ -30,6 +31,33 @@ type DhConfig = {
 function buildSignedLong(value: string) {
   const parsed = BigInt(value);
   return parsed > MAX_SIGNED_INT64 ? parsed - UINT64_MOD : parsed;
+}
+
+export async function fetchCallHistory({ offsetId = 0, limit }: { offsetId?: number; limit: number }) {
+  const result = await invokeRequest(new GramJs.messages.Search({
+    peer: new GramJs.InputPeerEmpty(),
+    q: '',
+    filter: new GramJs.InputMessagesFilterPhoneCalls(),
+    minDate: 0,
+    maxDate: 0,
+    offsetId,
+    addOffset: 0,
+    limit,
+    maxId: 0,
+    minId: 0,
+    hash: DEFAULT_PRIMITIVES.BIGINT,
+  }));
+
+  if (!result || result instanceof GramJs.messages.MessagesNotModified) return undefined;
+
+  const messages = result.messages.map(buildApiMessage).filter(Boolean)
+    .filter((message) => message.content.action?.type === 'phoneCall');
+
+  return {
+    messages,
+    totalCount: 'count' in result ? result.count : result.messages.length,
+    nextOffsetId: result.messages.at(-1)?.id,
+  };
 }
 
 export async function getGroupCall({

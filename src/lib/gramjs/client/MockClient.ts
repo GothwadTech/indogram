@@ -107,12 +107,13 @@ class TelegramClient {
     return this.mockData.dialogs[type].map((dialog) => createMockedDialog(dialog.id, this.mockData));
   }
 
-  start({
+  async start({
     mockScenario,
   }: {
     mockScenario: string;
-  }) {
-    return this.loadScenario(mockScenario);
+  }, onConnected?: NoneToVoidFunction) {
+    await this.loadScenario(mockScenario);
+    onConnected?.();
   }
 
   async invoke<A, R>(request: Api.Request<A, R>) {
@@ -152,6 +153,45 @@ class TelegramClient {
         chats: [],
         users: [],
         topics: [],
+      });
+    }
+
+    if (request instanceof Api.contacts.GetContacts) {
+      const users = this.getUsers().filter((user) => !user.self);
+      users.forEach((user) => {
+        user.contact = true;
+      });
+
+      return new Api.contacts.Contacts({
+        users,
+        contacts: users.map((user) => new Api.Contact({ userId: user.id, mutual: false })),
+        savedCount: users.length,
+      });
+    }
+
+    if (request instanceof Api.messages.Search && request.filter instanceof Api.InputMessagesFilterPhoneCalls) {
+      const calls = [...this.mockData.callHistory || []].sort((a, b) => b.id - a.id);
+      const page = calls.filter((call) => !request.offsetId || call.id < request.offsetId).slice(0, request.limit);
+
+      return new Api.messages.MessagesSlice({
+        count: calls.length,
+        users: this.getUsers(),
+        chats: [],
+        topics: [],
+        messages: page.map((call) => new Api.MessageService({
+          id: call.id,
+          peerId: new Api.PeerUser({ userId: BigInt(call.userId) }),
+          fromId: new Api.PeerUser({ userId: BigInt(call.userId) }),
+          out: call.isOutgoing,
+          date: call.date,
+          action: new Api.MessageActionPhoneCall({
+            callId: BigInt(call.id),
+            video: call.isVideo,
+            duration: call.duration,
+            reason: call.reason === 'missed' ? new Api.PhoneCallDiscardReasonMissed()
+              : call.reason === 'busy' ? new Api.PhoneCallDiscardReasonBusy() : undefined,
+          }),
+        })),
       });
     }
 
@@ -209,16 +249,22 @@ class TelegramClient {
     }
 
     if (request instanceof Api.users.GetFullUser) {
+      const userId = request.id instanceof Api.InputUserSelf
+        ? this.mockData.users.find((user) => user.self)?.id
+        : 'userId' in request.id ? request.id.userId.toString() : undefined;
+      if (!userId) return undefined;
+
+      const user = this.getUser(userId);
+
       return new Api.users.UserFull({
         fullUser: new Api.UserFull({
-          about: 'lol',
           settings: new Api.PeerSettings({}),
           notifySettings: new Api.PeerNotifySettings({}),
-          id: 1n,
+          id: user.id,
           commonChatsCount: 0,
         }),
         chats: [],
-        users: [],
+        users: [user],
       });
     }
 
@@ -255,11 +301,24 @@ class TelegramClient {
     }
 
     if (request instanceof Api.messages.GetDialogFilters) {
-      return [
-        new Api.DialogFilterDefault(),
-        ...this.mockData.dialogFilters
-          .map((dialogFilter) => createMockedDialogFilter(dialogFilter.id, this.mockData)),
-      ];
+      return new Api.messages.DialogFilters({
+        filters: [
+          new Api.DialogFilterDefault(),
+          ...this.mockData.dialogFilters
+            .map((dialogFilter) => createMockedDialogFilter(dialogFilter.id, this.mockData)),
+        ],
+      });
+    }
+
+    if (request instanceof Api.stories.GetAllStories) {
+      return new Api.stories.AllStories({
+        count: 0,
+        state: 'mock-stories',
+        peerStories: [],
+        users: [],
+        chats: [],
+        stealthMode: new Api.StoriesStealthMode({}),
+      });
     }
 
     if (request instanceof Api.messages.GetPinnedDialogs) {
@@ -434,6 +493,8 @@ class TelegramClient {
   }
 
   public setPingCallback() {}
+
+  public setIsPremium() {}
 
   public setShouldDebugExportedSenders() {}
 

@@ -18,7 +18,7 @@ export function useMainTabBadges() {
   return { chats: unreadCounters[ALL_CHATS_FOLDER_ID]?.chatsCount };
 }
 
-export type MainTab = 'chats' | 'archived' | 'contacts' | 'search' | 'settings';
+export type MainTab = 'chats' | 'stories' | 'calls' | 'search' | 'profile';
 
 type MainTabDescriptor = {
   tab: MainTab;
@@ -28,19 +28,20 @@ type MainTabDescriptor = {
 };
 
 export const MAIN_TABS: MainTabDescriptor[] = [
-  { tab: 'chats', icon: 'message', activeIcon: 'chats-badge', titleKey: 'Chats' },
-  { tab: 'archived', icon: 'archive', activeIcon: 'archive-filled', titleKey: 'ArchivedChats' },
+  { tab: 'chats', icon: 'message', activeIcon: 'message', titleKey: 'Chats' },
+  { tab: 'stories', icon: 'camera', activeIcon: 'camera', titleKey: 'Stories' },
   { tab: 'search', icon: 'search', activeIcon: 'search', titleKey: 'Search' },
-  { tab: 'contacts', icon: 'user', activeIcon: 'user-filled', titleKey: 'Contacts' },
-  { tab: 'settings', icon: 'settings', activeIcon: 'settings-filled', titleKey: 'Settings' },
+  { tab: 'calls', icon: 'phone', activeIcon: 'phone', titleKey: 'Calls' },
+  { tab: 'profile', icon: 'user', activeIcon: 'account-filled', titleKey: 'Profile' },
 ];
 
 const CONTENT_KEY_TO_TAB: Partial<Record<LeftColumnContent, MainTab>> = {
   [LeftColumnContent.ChatList]: 'chats',
-  [LeftColumnContent.Contacts]: 'contacts',
-  [LeftColumnContent.Archived]: 'archived',
+  [LeftColumnContent.Contacts]: 'calls',
+  [LeftColumnContent.Archived]: 'chats',
+  [LeftColumnContent.Stories]: 'stories',
   [LeftColumnContent.GlobalSearch]: 'search',
-  [LeftColumnContent.Settings]: 'settings',
+  [LeftColumnContent.Settings]: 'profile',
 };
 
 // Shared by the mobile bottom navigation and the desktop sidebar, so both stay in sync
@@ -70,18 +71,18 @@ export default function useMainTabs() {
       case 'chats':
         openLeftColumnContent({ contentKey: LeftColumnContent.ChatList });
         break;
-      case 'archived':
+      case 'stories':
         closeForumPanel();
         closeCommunityPanel();
-        openLeftColumnContent({ contentKey: LeftColumnContent.Archived });
+        openLeftColumnContent({ contentKey: LeftColumnContent.Stories });
         break;
-      case 'contacts':
+      case 'calls':
         openLeftColumnContent({ contentKey: LeftColumnContent.Contacts });
         break;
       case 'search':
         openLeftColumnContent({ contentKey: LeftColumnContent.GlobalSearch });
         break;
-      case 'settings':
+      case 'profile':
         openLeftColumnContent({ contentKey: LeftColumnContent.Settings });
         openSettingsScreen({ screen: SettingsScreens.Main });
         break;

@@ -1,5 +1,4 @@
 import type { Update } from '@tauri-apps/plugin-updater';
-import type { FC } from '../../../lib/teact/teact';
 import {
   memo, useEffect, useRef, useState,
 } from '../../../lib/teact/teact';
@@ -25,11 +24,12 @@ import Button from '../../ui/Button';
 import Transition from '../../ui/Transition';
 import NewChatButton from '../NewChatButton';
 import LeftSearch from '../search/LeftSearch.async';
+import Calls from './Calls.async';
 import ChatFolders from './ChatFolders';
 import CommunityPanel from './community/CommunityPanel';
-import ContactList from './ContactList.async';
 import ForumPanel from './forum/ForumPanel';
 import LeftMainHeader from './LeftMainHeader';
+import Stories from './Stories.async';
 
 import './LeftMain.scss';
 
@@ -56,7 +56,7 @@ const TAURI_CHECK_UPDATE_INTERVAL = 10 * 60 * 1000;
 
 let closeTimeout: number | undefined;
 
-const LeftMain: FC<OwnProps> = ({
+const LeftMain = ({
   content,
   searchQuery,
   searchDate,
@@ -71,7 +71,7 @@ const LeftMain: FC<OwnProps> = ({
   onTopicSearch,
   isAccountFrozen,
   isFoldersSidebarShown,
-}) => {
+}: OwnProps) => {
   const { openLeftColumnContent } = getActions();
   const [isNewChatButtonShown, setIsNewChatButtonShown] = useState(IS_TOUCH_ENV);
   const [tauriUpdate, setTauriUpdate] = useState<Update>();
@@ -198,16 +198,18 @@ const LeftMain: FC<OwnProps> = ({
       onMouseEnter={!IS_TOUCH_ENV ? handleMouseEnter : undefined}
       onMouseLeave={!IS_TOUCH_ENV ? handleMouseLeave : undefined}
     >
-      <LeftMainHeader
-        shouldHideSearch={isForumPanelVisible}
-        content={content}
-        contactsFilter={contactsFilter}
-        onSearchQuery={onSearchQuery}
-        onReset={onReset}
-        shouldSkipTransition={shouldSkipTransition}
-        isClosingSearch={isClosingSearch}
-        isFoldersSidebarShown={isFoldersSidebarShown}
-      />
+      {content !== LeftColumnContent.Contacts && content !== LeftColumnContent.Stories && (
+        <LeftMainHeader
+          shouldHideSearch={isForumPanelVisible}
+          content={content}
+          contactsFilter={contactsFilter}
+          onSearchQuery={onSearchQuery}
+          onReset={onReset}
+          shouldSkipTransition={shouldSkipTransition}
+          isClosingSearch={isClosingSearch}
+          isFoldersSidebarShown={isFoldersSidebarShown}
+        />
+      )}
       <Transition
         name={shouldSkipTransition ? 'none' : 'zoomFade'}
         renderCount={TRANSITION_RENDER_COUNT}
@@ -236,8 +238,17 @@ const LeftMain: FC<OwnProps> = ({
                   onReset={onReset}
                 />
               );
+            case LeftColumnContent.Stories:
+              return <Stories isActive={isActive} onReset={onReset} />;
             case LeftColumnContent.Contacts:
-              return <ContactList filter={contactsFilter} isActive={isActive} onReset={onReset} />;
+              return (
+                <Calls
+                  filter={contactsFilter}
+                  isActive={isActive}
+                  onFilterChange={onSearchQuery}
+                  onReset={onReset}
+                />
+              );
             default:
               return undefined;
           }

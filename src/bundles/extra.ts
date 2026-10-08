@@ -58,7 +58,8 @@ export { default as QrCodeModal } from '../components/modals/qrCode/QrCodeModal'
 
 export { default as LeftSearch } from '../components/left/search/LeftSearch';
 export { default as Settings } from '../components/left/settings/Settings';
-export { default as ContactList } from '../components/left/main/ContactList';
+export { default as Calls } from '../components/left/main/Calls';
+export { default as Stories } from '../components/left/main/Stories';
 export { default as NewChat } from '../components/left/newChat/NewChat';
 export { default as ArchivedChats } from '../components/left/ArchivedChats';
 export { default as ChatFolderModal } from '../components/left/ChatFolderModal';

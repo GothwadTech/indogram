@@ -18,14 +18,12 @@ import MenuItem from '../../ui/MenuItem';
 type OwnProps = {
   currentScreen: SettingsScreens;
   editedFolderId?: number;
-  hasProfileBackground?: boolean;
   onReset: () => void;
 };
 
 const SettingsHeader = ({
   currentScreen,
   editedFolderId,
-  hasProfileBackground,
   onReset,
 }: OwnProps) => {
   const {
@@ -34,7 +32,10 @@ const SettingsHeader = ({
     openSettingsScreen,
   } = getActions();
 
+  const lang = useLang();
+  const oldLang = useOldLang();
   const { isMobile } = useAppLayout();
+  const isMain = currentScreen === SettingsScreens.Main;
   const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
 
   const handleMultiClick = useMultiClick(5, () => {
@@ -69,14 +70,11 @@ const SettingsHeader = ({
         color="translucent"
         className={isOpen ? 'active' : ''}
         onClick={onTrigger}
-        ariaLabel="More actions"
+        ariaLabel={lang('AccDescrMoreOptions')}
         iconName="more"
       />
     );
-  }, [isMobile]);
-
-  const oldLang = useOldLang();
-  const lang = useLang();
+  }, [isMobile, lang]);
 
   function renderHeaderContent() {
     switch (currentScreen) {
@@ -269,25 +267,22 @@ const SettingsHeader = ({
       default:
         return (
           <div className="settings-main-header">
-            <h3 onClick={handleMultiClick}>
-              {oldLang('SETTINGS')}
+            <h3 className="settings-profile-title" onClick={handleMultiClick}>
+              {lang('Profile')}
             </h3>
 
-            <Button
-              round
-              ripple={!isMobile}
-              size="smaller"
-              color="translucent"
-              onClick={() => openSettingsScreen({ screen: SettingsScreens.EditProfile })}
-              ariaLabel={oldLang('lng_settings_information')}
-              iconName="edit"
-            />
             <DropdownMenu
               className="settings-more-menu"
               trigger={SettingsMenuButton}
               positionX="right"
             >
-              <MenuItem icon="logout" onClick={openSignOutConfirmation}>{oldLang('LogOutTitle')}</MenuItem>
+              <MenuItem
+                icon="edit"
+                onClick={() => openSettingsScreen({ screen: SettingsScreens.EditProfile })}
+              >
+                {lang('SettingsInformation')}
+              </MenuItem>
+              <MenuItem icon="logout" onClick={openSignOutConfirmation}>{lang('LogOutTitle')}</MenuItem>
             </DropdownMenu>
           </div>
         );
@@ -295,17 +290,17 @@ const SettingsHeader = ({
   }
 
   return (
-    <div className={hasProfileBackground && currentScreen === SettingsScreens.Main
-      ? 'left-header' : 'left-header secondary'}
-    >
-      <Button
-        round
-        size="smaller"
-        color="translucent"
-        onClick={onReset}
-        ariaLabel={oldLang('AccDescrGoBack')}
-        iconName="arrow-left"
-      />
+    <div className={isMain ? 'left-header settings-profile-header' : 'left-header secondary'}>
+      {!isMain && (
+        <Button
+          round
+          size="smaller"
+          color="translucent"
+          onClick={onReset}
+          ariaLabel={oldLang('AccDescrGoBack')}
+          iconName="arrow-left"
+        />
+      )}
       {renderHeaderContent()}
       <ConfirmDialog
         isOpen={isSignOutDialogOpen}

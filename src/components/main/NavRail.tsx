@@ -10,7 +10,7 @@ import Icon from '../common/icons/Icon';
 
 import './NavRail.scss';
 
-const BOTTOM_TABS: MainTab[] = ['settings'];
+const BOTTOM_TABS: MainTab[] = ['profile'];
 const TOP_TABS = MAIN_TABS.filter(({ tab }) => !BOTTOM_TABS.includes(tab));
 const FOOTER_TABS = MAIN_TABS.filter(({ tab }) => BOTTOM_TABS.includes(tab));
 

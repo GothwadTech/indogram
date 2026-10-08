@@ -528,5 +528,48 @@
       "mimeType": "application/x-tgsticker"
     }
   ],
-  "topPeers": []
+  "topPeers": [],
+  "callHistory": [
+    {
+      "id": 9106,
+      "userId": "2",
+      "isOutgoing": true,
+      "duration": 186,
+      "date": 1791438300
+    },
+    {
+      "id": 9105,
+      "userId": "3",
+      "isVideo": true,
+      "duration": 542,
+      "date": 1791423900
+    },
+    {
+      "id": 9104,
+      "userId": "4",
+      "reason": "missed",
+      "date": 1791409500
+    },
+    {
+      "id": 9103,
+      "userId": "5",
+      "isOutgoing": true,
+      "isVideo": true,
+      "duration": 73,
+      "date": 1791395100
+    },
+    {
+      "id": 9102,
+      "userId": "6",
+      "duration": 124,
+      "date": 1791380700
+    },
+    {
+      "id": 9101,
+      "userId": "7",
+      "isOutgoing": true,
+      "reason": "missed",
+      "date": 1791366300
+    }
+  ]
 }
