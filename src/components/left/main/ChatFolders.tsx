@@ -1,4 +1,6 @@
-import { memo, useEffect, useRef } from '@teact';
+import {
+  memo, useEffect, useRef, useState,
+} from '@teact';
 import { getActions, withGlobal } from '../../../global';
 
 import type { ApiChatFolder, ApiChatlistExportedInvite } from '../../../api/types';
@@ -28,6 +30,7 @@ import StoryRibbon from '../../story/StoryRibbon';
 import Transition from '../../ui/Transition';
 import ChatFolderTabList from './ChatFolderTabList';
 import ChatList from './ChatList';
+import ChatListFilterTabs, { type ChatListFilter } from './ChatListFilterTabs';
 
 type OwnProps = {
   foldersDispatch: FolderEditDispatch;
@@ -83,6 +86,12 @@ const ChatFolders = ({
   const transitionRef = useRef<HTMLDivElement>();
 
   const lang = useLang();
+
+  const [chatTypeFilter, setChatTypeFilter] = useState<ChatListFilter>('all');
+
+  const handleFilterChange = useLastCallback((filter: ChatListFilter) => {
+    setChatTypeFilter(filter);
+  });
 
   const { isAtBeginning, handleScroll, updateScrollState } = useScrolledState();
 
@@ -244,6 +253,7 @@ const ChatFolders = ({
         archiveSettings={archiveSettings}
         isFoldersSidebarShown={isFoldersSidebarShown}
         isStoryRibbonShown={isStoryRibbonShown}
+        chatTypeFilter={chatTypeFilter}
         withTags
         onScroll={handleScroll}
       />
@@ -279,6 +289,11 @@ const ChatFolders = ({
         ) : shouldRenderPlaceholder ? (
           <div ref={placeholderRef} className="tabs-placeholder" />
         ) : undefined}
+        <ChatListFilterTabs
+          activeFilter={chatTypeFilter}
+          onFilterChange={handleFilterChange}
+          className="chat-list-filter-tabs"
+        />
         <Transition
           ref={transitionRef}
           name={resolveTransitionName('slideOptimized', animationLevel, shouldSkipHistoryAnimations, lang.isRtl)}

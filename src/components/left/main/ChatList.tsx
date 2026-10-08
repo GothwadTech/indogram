@@ -1,8 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from '@teact';
-import { getActions } from '../../../global';
+import { getActions, getGlobal } from '../../../global';
 
+import type { ApiChat } from '../../../api/types';
 import type { GlobalState } from '../../../global/types';
 import type { FolderEditDispatch } from '../../../hooks/reducers/useFoldersReducer';
+import type { ChatListFilter } from './ChatListFilterTabs';
 import { LeftColumnContent } from '../../../types';
 
 import {
@@ -13,6 +15,8 @@ import {
   CHAT_LIST_SLICE,
   SAVED_FOLDER_ID,
 } from '../../../config';
+import { isChatChannel, isChatCommunity, isChatGroup } from '../../../global/helpers/chats';
+import { selectChat } from '../../../global/selectors';
 import { IS_APP, IS_MAC_OS } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
 import { getOrderKey, getPinnedChatsCount } from '../../../util/folderManager';
@@ -46,6 +50,7 @@ type OwnProps = {
   withTags?: boolean;
   isFoldersSidebarShown?: boolean;
   isStoryRibbonShown?: boolean;
+  chatTypeFilter?: ChatListFilter;
   foldersDispatch?: FolderEditDispatch;
   noAbsolutePositioning?: boolean;
   noVirtualization?: boolean;
@@ -57,6 +62,21 @@ type OwnProps = {
 
 const INTERSECTION_THROTTLE = 200;
 const RESERVED_HOTKEYS = new Set(['9', '0']);
+
+function matchChatTypeFilter(chat: ApiChat | undefined, filter: ChatListFilter): boolean {
+  if (!chat) return false;
+
+  switch (filter) {
+    case 'chats':
+      return chat.type === 'chatTypePrivate' || chat.type === 'chatTypeSecret';
+    case 'channels':
+      return isChatChannel(chat);
+    case 'groups':
+      return isChatGroup(chat) || isChatCommunity(chat);
+    default:
+      return true;
+  }
+}
 
 const ChatList = ({
   className,
@@ -70,6 +90,7 @@ const ChatList = ({
   withTags,
   isFoldersSidebarShown,
   isStoryRibbonShown,
+  chatTypeFilter = 'all',
   foldersDispatch,
   noAbsolutePositioning,
   noVirtualization,
@@ -99,36 +120,44 @@ const ChatList = ({
   const shouldDisplayArchive = isAllFolder && canDisplayArchive && archiveSettings;
 
   const orderedIds = useFolderManagerForOrderedIds(resolvedFolderId);
-  usePeerStoriesPolling(orderedIds);
 
-  const chatsHeight = (orderedIds?.length || 0) * CHAT_HEIGHT_PX;
+  const filteredIds = useMemo(() => {
+    if (!orderedIds || chatTypeFilter === 'all') return orderedIds;
+
+    const global = getGlobal();
+    return orderedIds.filter((id) => matchChatTypeFilter(selectChat(global, id), chatTypeFilter));
+  }, [orderedIds, chatTypeFilter]);
+
+  usePeerStoriesPolling(filteredIds);
+
+  const chatsHeight = (filteredIds?.length || 0) * CHAT_HEIGHT_PX;
   const archiveHeight = shouldDisplayArchive
     ? archiveSettings?.isMinimized ? ARCHIVE_MINIMIZED_HEIGHT : CHAT_HEIGHT_PX : 0;
 
   const {
     orderDiffById, shiftDiff, getAnimationType, onReorderAnimationEnd: onReorderAnimationEnd,
-  } = useOrderDiff(orderedIds, panesHeight);
+  } = useOrderDiff(filteredIds, panesHeight);
 
   const chatListSlice = noVirtualization
-    ? Math.max(CHAT_LIST_SLICE, orderedIds?.length || 0)
+    ? Math.max(CHAT_LIST_SLICE, filteredIds?.length || 0)
     : CHAT_LIST_SLICE;
-  const [viewportIds, getMore] = useInfiniteScroll(undefined, orderedIds, undefined, chatListSlice);
+  const [viewportIds, getMore] = useInfiniteScroll(undefined, filteredIds, undefined, chatListSlice);
 
   // Support <Alt>+<Up/Down> to navigate between chats
-  useHotkeys(useMemo(() => (isActive && orderedIds?.length ? {
+  useHotkeys(useMemo(() => (isActive && filteredIds?.length ? {
     'Alt+ArrowUp': (e: KeyboardEvent) => {
       e.preventDefault();
-      openNextChat({ targetIndexDelta: -1, orderedIds });
+      openNextChat({ targetIndexDelta: -1, orderedIds: filteredIds });
     },
     'Alt+ArrowDown': (e: KeyboardEvent) => {
       e.preventDefault();
-      openNextChat({ targetIndexDelta: 1, orderedIds });
+      openNextChat({ targetIndexDelta: 1, orderedIds: filteredIds });
     },
-  } : undefined), [isActive, orderedIds]));
+  } : undefined), [isActive, filteredIds]));
 
   // Support <Cmd>+<Digit> to navigate between chats
   useEffect(() => {
-    if (!isActive || isSaved || !orderedIds || !IS_APP) {
+    if (!isActive || isSaved || !filteredIds || !IS_APP) {
       return undefined;
     }
 
@@ -147,9 +176,9 @@ const ChatList = ({
           return;
         }
 
-        if (position > orderedIds!.length - 1) return;
+        if (position > filteredIds!.length - 1) return;
 
-        openChat({ id: orderedIds![position], shouldReplaceHistory: true });
+        openChat({ id: filteredIds![position], shouldReplaceHistory: true });
       }
     }
 
@@ -159,7 +188,7 @@ const ChatList = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [
-    archiveSettings, isSaved, isActive, openChat, openNextChat, orderedIds, shouldDisplayArchive, isMainList,
+    archiveSettings, isSaved, isActive, openChat, openNextChat, filteredIds, shouldDisplayArchive, isMainList,
   ]);
 
   const { observe } = useIntersectionObserver({
@@ -190,9 +219,15 @@ const ChatList = ({
   });
 
   function renderChats() {
-    const viewportOffset = orderedIds!.indexOf(viewportIds![0]);
+    const viewportOffset = filteredIds!.indexOf(viewportIds![0]);
 
-    const pinnedCount = getPinnedChatsCount(resolvedFolderId) || 0;
+    let pinnedCount = getPinnedChatsCount(resolvedFolderId) || 0;
+    if (chatTypeFilter !== 'all' && orderedIds) {
+      const global = getGlobal();
+      pinnedCount = orderedIds
+        .slice(0, pinnedCount)
+        .filter((id) => matchChatTypeFilter(selectChat(global, id), chatTypeFilter)).length;
+    }
 
     return viewportIds!.map((id, i) => {
       const isPinned = viewportOffset + i < pinnedCount;

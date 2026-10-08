@@ -64,12 +64,23 @@
         flex: 1;
       }
 
-      &.with-tabs > .Transition {
+      .chat-list-filter-tabs {
+        position: relative;
+        z-index: 11;
+        flex-shrink: 0;
+        margin-inline: var(--chat-list-inline-inset);
+      }
+
+      &.with-tabs .chat-list-filter-tabs {
         margin-top: 2rem;
       }
 
+      &.with-tabs > .Transition {
+        margin-top: 0.25rem;
+      }
+
       &.with-tabs .chat-list {
-        padding-top: 1.875rem;
+        padding-top: 0.25rem;
       }
     }
 
